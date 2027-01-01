@@ -34,12 +34,11 @@ cp "$SCRIPT_DIR/requirements.txt" "$INSTALL_DIR/requirements.txt"
 cp "$SCRIPT_DIR/mintlink_launcher.sh" "$INSTALL_DIR/mintlink_launcher.sh"
 chmod +x "$INSTALL_DIR/mintlink_server.py" "$INSTALL_DIR/mintlink_launcher.sh"
 
-echo "[3/5] Menyediakan persekitaran Python (.venv) yang bersih..."
+echo "[3/5] Menyediakan persekitaran Python (.venv) & pakej ringan..."
 if [ ! -d "$INSTALL_DIR/.venv" ]; then
   python3 -m venv "$INSTALL_DIR/.venv"
 fi
-"$INSTALL_DIR/.venv/bin/pip" install --upgrade pip >/dev/null
-"$INSTALL_DIR/.venv/bin/pip" install -r "$INSTALL_DIR/requirements.txt"
+"$INSTALL_DIR/.venv/bin/pip" install   --resume-retries 5   --retries 10   --timeout 60   --prefer-binary   -r "$INSTALL_DIR/requirements.txt"
 
 echo "[4/5] Memasang ikon AMOLED, pintasan menu Xfce & arahan CLI 'mintlink'..."
 ln -sf "$INSTALL_DIR/mintlink_launcher.sh" "$BIN_DIR/mintlink"
@@ -80,4 +79,5 @@ echo ""
 echo "Pemasangan selesai!"
 echo " - Buka melalui Menu Aplikasi Xfce -> cari 'MintLink' (terus buka dashboard QR)"
 echo " - Atau jalankan di Terminal: ~/.local/bin/mintlink cli  (papar QR di terminal)"
-echo " - Hentikan server: ~/.local/bin/mintlink stop"
+echo " - Semak status server      : ~/.local/bin/mintlink status"
+echo " - Hentikan server          : ~/.local/bin/mintlink stop"

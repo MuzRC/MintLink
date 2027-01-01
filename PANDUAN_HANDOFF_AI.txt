@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa 2 - Komponen UI Wajib, Teks Dwibahasa & Ikon AMOLED)
+Kemaskini Terakhir: 2027-01-01 (Fasa 3 - Data, Rangkaian, Servis Sync & Kemas Kini Manual)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -34,7 +34,7 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 ================================================================================
 .
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 2]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 3]
 ├── app
 │   ├── build.gradle.kts
 │   ├── proguard-rules.pro
@@ -45,27 +45,38 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
+│           │               ├── data
+│           │               │   ├── MintLinkModels.kt       [DITAMBAH - Fasa 3]
+│           │               │   └── MintLinkPreferences.kt  [DITAMBAH - Fasa 3]
+│           │               ├── network
+│           │               │   ├── AppUpdateManager.kt     [DITAMBAH - Fasa 3]
+│           │               │   ├── MintLinkClient.kt       [DITAMBAH - Fasa 3]
+│           │               │   └── MintLinkRealtimeHub.kt  [DITAMBAH - Fasa 3]
+│           │               ├── service
+│           │               │   ├── InstallResultReceiver.kt     [DITAMBAH - Fasa 3]
+│           │               │   ├── MintLinkForegroundService.kt [DITAMBAH - Fasa 3]
+│           │               │   └── UpdateDownloadService.kt     [DITAMBAH - Fasa 3]
 │           │               ├── ui
 │           │               │   ├── components
-│           │               │   │   └── MintLinkUiKit.kt    [DITAMBAH - Fasa 2]
+│           │               │   │   └── MintLinkUiKit.kt
 │           │               │   └── theme
 │           │               │       ├── Color.kt
 │           │               │       └── Theme.kt
 │           │               └── util
-│           │                   └── LocaleManager.kt        [DITAMBAH - Fasa 2]
+│           │                   └── LocaleManager.kt
 │           └── res
 │               ├── drawable
-│               │   ├── ic_launcher_background.xml          [DITAMBAH - Fasa 2]
-│               │   ├── ic_launcher_foreground.xml          [DITAMBAH - Fasa 2]
-│               │   └── ic_launcher_monochrome.xml          [DITAMBAH - Fasa 2]
+│               │   ├── ic_launcher_background.xml
+│               │   ├── ic_launcher_foreground.xml
+│               │   └── ic_launcher_monochrome.xml
 │               ├── mipmap-anydpi-v26
-│               │   ├── ic_launcher.xml                     [DITAMBAH - Fasa 2]
-│               │   └── ic_launcher_round.xml               [DITAMBAH - Fasa 2]
+│               │   ├── ic_launcher.xml
+│               │   └── ic_launcher_round.xml
 │               ├── values
-│               │   ├── strings.xml                         [DITAMBAH - Fasa 2]
+│               │   ├── strings.xml
 │               │   └── themes.xml
 │               ├── values-ms
-│               │   └── strings.xml                         [DITAMBAH - Fasa 2]
+│               │   └── strings.xml
 │               └── xml
 │                   └── file_paths.xml
 ├── build.gradle.kts
@@ -76,27 +87,34 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - FASA 2 (MintLink_Fasa2_UIKit_Strings_Ikon.zip)]
-- DITAMBAH (9 fail):
-  * app/src/main/java/com/muzrc/mintlink/ui/components/MintLinkUiKit.kt
-    - 7 komponen wajib: TonalDarkCard, StatusPillBadge (titik denyut live), SegmentedPillRow,
-      GradientActionButton (label 1 baris), MinimalSwitchRow, CompactStepperRow, InfoHelpIconButton (? terapung).
-    - Komponen sokongan: TonalOutlineButton, CollapsibleTonalCard (auto-lipat progressive disclosure), TonalDivider.
-  * app/src/main/java/com/muzrc/mintlink/util/LocaleManager.kt (tukar bahasa EN/BM/Auto masa nyata via AppCompatDelegate)
-  * app/src/main/res/values/strings.xml (sumber teks lengkap Bahasa Inggeris termasuk seksyen kemas kini manual)
-  * app/src/main/res/values-ms/strings.xml (sumber teks lengkap Bahasa Melayu termasuk seksyen kemas kini manual)
-  * app/src/main/res/drawable/ic_launcher_background.xml (gradasi AMOLED Dark Tonal + cahaya radial Cyan)
-  * app/src/main/res/drawable/ic_launcher_foreground.xml (ikon jambatan wayarles Cyan -> Neon Green dalam zon selamat)
-  * app/src/main/res/drawable/ic_launcher_monochrome.xml (ikon monokrom untuk Themed Icons)
-  * app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
-  * app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+[REKOD PERUBAHAN FAIL - FASA 3 (MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip)]
+- DITAMBAH (8 fail):
+  * app/src/main/java/com/muzrc/mintlink/data/MintLinkModels.kt
+    - Model konfigurasi, status sambungan, rekod pindahan, hasil arahan shell/ADB, payload QR, dan keadaan kemas kini manual.
+  * app/src/main/java/com/muzrc/mintlink/data/MintLinkPreferences.kt
+    - Simpanan DataStore ringan untuk IP/port/token, suis tetapan, bahasa, dan sejarah pindahan 100 item terkini (berindeks tarikh).
+  * app/src/main/java/com/muzrc/mintlink/network/MintLinkRealtimeHub.kt
+    - Hab StateFlow/SharedFlow masa nyata dengan pencegahan gelung gema papan keratan (clipboard echo guard).
+  * app/src/main/java/com/muzrc/mintlink/network/MintLinkClient.kt
+    - Klien OkHttp3 dengan pengesahan X-MintLink-Token, penghurai kod QR (JSON & mintlink://), ping latensi, hantar teks, muat naik fail berstrim (progress), tarik/tolak papan keratan, tindakan pantas Linux, arahan shell/ADB, muat turun fail dari laptop, dan WebSocket.
+  * app/src/main/java/com/muzrc/mintlink/service/MintLinkForegroundService.kt
+    - Servis dataSync untuk sambungan WebSocket berterusan, auto-sambung semula (backoff), sync papan keratan dua hala, terima fail/teks dari laptop, serta sokongan ACTION_PAUSE_FOR_UPDATE untuk elak install freeze.
+  * app/src/main/java/com/muzrc/mintlink/network/AppUpdateManager.kt
+    - Semak version.json GitHub (dengan sandaran GitHub Releases API), pengesahan SHA-256, pemasangan selamat PackageInstaller.Session + ACTION_PAUSE_FOR_UPDATE + reopenInstallerFromStuckState (FileProvider fallback).
+  * app/src/main/java/com/muzrc/mintlink/service/UpdateDownloadService.kt
+    - Servis muat turun APK latar belakang dengan PARTIAL_WAKE_LOCK supaya muat turun kekal berjalan walaupun skrin dimatikan, pengesahan saiz & SHA-256, serta auto-pasang selepas selesai.
+  * app/src/main/java/com/muzrc/mintlink/service/InstallResultReceiver.kt
+    - Pengendali status PackageInstaller (STATUS_PENDING_USER_ACTION, STATUS_SUCCESS, STATUS_FAILURE_ABORTED) dengan perlindungan fallback untuk elak install freeze.
 - DIUBAH (1 fail):
   * PANDUAN_HANDOFF_AI.txt
 - DIPADAM: Tiada.
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- Fasa 2 telah menambah sumber teks dwibahasa penuh untuk status kemas kini manual (Semak, Muat Turun %, Pengesahan SHA-256, Membuka Pemasang, Buka Semula Pemasang / elak install freeze, dan notifikasi muat turun skrin padam).
-- Implementasi penuh logik muat turun skrin padam (UpdateDownloadService + PARTIAL_WAKE_LOCK) & auto-pasang selamat (PackageInstaller + InstallResultReceiver) dijadualkan pada Fasa 3 dan disambungkan ke SettingsScreen pada Fasa 4.
+- TERBINA PENUH DI LAPISAN SERVIS & PENGURUS (FASA 3):
+  * Muat turun skrin padam: UpdateDownloadService menggunakan foreground service dataSync + PowerManager.PARTIAL_WAKE_LOCK (15 minit) + fail sementara .part dengan pembaruan notifikasi terkawal.
+  * Pengesahan & Auto-Pasang: Semakan saiz rasmi & SHA-256 sebelum memanggil AppUpdateManager.installApkSafely().
+  * Elak Install Freeze: MintLinkForegroundService.pauseForUpdate() dipanggil sebelum PackageInstaller.Session.commit(), menggunakan PendingIntent eksplisit + FLAG_MUTABLE (Android 12+), dan menyediakan reopenInstallerFromStuckState() melalui FileProvider sekiranya dialog pemasangan tersekat.
+- Seterusnya pada Fasa 4: Menyambungkan semua keadaan UpdateCheckUiState & UpdateDownloadState ke butang kemas kini manual di SettingsScreen.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
@@ -104,22 +122,22 @@ REKOD STATUS KERJA (PERATURAN #7)
 [SUDAH DILAKSANAKAN]
 - Fasa 1: Asas projek Android, konfigurasi Gradle 8.13, AndroidManifest, version.json, palet & tema AMOLED Dark Tonal Minimalism, serta PANDUAN_HANDOFF_AI.txt (MintLink_Fasa1_Asas_TemaAMOLED.zip).
 - Fasa 2: 7 Komponen UI Wajib (MintLinkUiKit.kt), LocaleManager, teks dwibahasa (EN/BM), dan ikon adaptif AMOLED (MintLink_Fasa2_UIKit_Strings_Ikon.zip).
+- Fasa 3: Lapisan data & rangkaian (DataStore, OkHttp3 HTTP Multipart/WebSocket/QR Token), MintLinkForegroundService, dan sistem kemas kini manual skrin padam & auto-pasang selamat (MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa2_UIKit_Strings_Ikon.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main.
+- Ekstrak MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main.
 
 [DALAM PERANCANGAN]
-- Fasa 3: Lapisan data & rangkaian (Preferences, HTTP Multipart + WebSocket + QR Token Auth), MintLinkForegroundService, dan sistem kemas kini manual (AppUpdateManager, UpdateDownloadService, InstallResultReceiver).
-- Fasa 4: MintLinkApp, MintLinkViewModel, MainActivity, dan 4 skrin utama (Sambung, Hantar, Kawalan, Tetapan).
+- Fasa 4: MintLinkApp, MintLinkViewModel, MainActivity, dan 4 skrin utama (Sambung, Hantar, Kawalan, Tetapan termasuk sambungan butang Kemas Kini Manual).
 - Fasa 5: Server Python ringan untuk Linux Mint 27 Xfce (linux-server/mintlink_server.py, requirements.txt, install.sh, mintlink.desktop).
 - Fasa 6: GitHub Actions (.github/workflows/build-apk.yml) untuk bina APK release bertandatangan + pakej Linux Mint + README.md.
 
 ================================================================================
-ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 2 + PULL, REBASE & PUSH)
+ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 3 + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa2_UIKit_Strings_Ikon.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 2: Komponen UI AMOLED, teks dwibahasa EN/BM dan ikon adaptif") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 3: Lapisan data, rangkaian HTTP/WebSocket, servis sync dan kemas kini manual") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMUX (JIKA PUSH DARI TELEFON)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa2_UIKit_Strings_Ikon.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 2: Komponen UI AMOLED, teks dwibahasa EN/BM dan ikon adaptif") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 3: Lapisan data, rangkaian HTTP/WebSocket, servis sync dan kemas kini manual") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

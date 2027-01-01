@@ -165,7 +165,7 @@ jobs:
           if [ -f "$GRADLE_FILE" ]; then
             echo "Mengemas kini versi ke $APP_VERSION (code: $VERSION_CODE) dalam $GRADLE_FILE..."
             sed -i "s/versionCode = [0-9]\+/versionCode = $VERSION_CODE/g" "$GRADLE_FILE"
-            sed -i "s/versionName = "[^"]*"/versionName = "$APP_VERSION"/g" "$GRADLE_FILE"
+            sed -i "s/versionName = \"[^\"]*\"/versionName = \"$APP_VERSION\"/g" "$GRADLE_FILE"
           else
             echo "ERROR: $GRADLE_FILE tidak dijumpai."
             exit 1

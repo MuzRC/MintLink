@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa 6 - Workflow CI/CD, README & Baiki Pemasang Linux Mint)
+Kemaskini Terakhir: 2027-01-01 (Hotfix Workflow - Baiki Tanda Petik sed versionName)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -30,15 +30,15 @@ SPESIFIKASI PROJEK & GAYA UI
   * Prinsip: Progressive disclosure (auto-lipat), 7 komponen UI Kit wajib, dwibahasa (EN/BM), label pendek maxLines=1.
 
 ================================================================================
-STRUKTUR FAIL PROJEK LENGKAP (FASA 1-6 - REKOD PERUBAHAN PERATURAN #9)
+STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 ================================================================================
 .
 ├── .github
 │   └── workflows
-│       └── build-apk.yml                                   [DITAMBAH - Fasa 6]
+│       └── build-apk.yml                                   [DIUBAH - Hotfix sed]
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 6]
-├── README.md                                               [DITAMBAH - Fasa 6]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Hotfix sed]
+├── README.md
 ├── app
 │   ├── build.gradle.kts
 │   ├── proguard-rules.pro
@@ -97,33 +97,29 @@ STRUKTUR FAIL PROJEK LENGKAP (FASA 1-6 - REKOD PERUBAHAN PERATURAN #9)
 │       └── gradle-wrapper.properties
 ├── gradle.properties
 ├── linux-server
-│   ├── install.sh                                          [DIUBAH - Fasa 6]
+│   ├── install.sh
 │   ├── mintlink.desktop
 │   ├── mintlink.svg
 │   ├── mintlink_launcher.sh
 │   ├── mintlink_server.py
-│   ├── requirements.txt                                    [DIUBAH - Fasa 6]
+│   ├── requirements.txt
 │   └── uninstall.sh
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - FASA 6 (MintLink_Fasa6_Workflow_Docs_FixInstall.zip)]
-- DITAMBAH (2 fail):
-  * .github/workflows/build-apk.yml
-    - Workflow CI/CD GitHub Actions: kira versi automatik, jana release notes AI (GitHub Models + sandaran GEMINI_API_KEY), compile Release APK dengan Gradle 8.13 & JDK 17, zipalign & sign menggunakan 4 secret keystore, bungkus pakej Linux Mint (MintLink-Linux-vX.X.X.tar.gz), terbitkan kedua-duanya ke GitHub Release, kemaskini version.json (dengan fallback GitHub API), dan muat naik ke Artifacts.
-  * README.md (dokumentasi lengkap ciri, pemasangan Linux Mint Xfce, pemasangan Android, dan konfigurasi CI/CD).
-- DIUBAH (3 fail):
-  * linux-server/requirements.txt: tukar uvicorn[standard] kepada uvicorn + websockets supaya lebih ringan dan serasi Python 3.14 tanpa kompilasi C tambahan.
-  * linux-server/install.sh: buang langkah upgrade pip yang tidak perlu (pip 25.1.1 mencukupi) dan tambah --resume-retries 5 --retries 10 --timeout 60 --prefer-binary supaya stabil pada talian internet perlahan.
-  * PANDUAN_HANDOFF_AI.txt
+[REKOD PERUBAHAN FAIL - HOTFIX WORKFLOW (MintLink_Hotfix_Workflow_Sed.zip)]
+- DITAMBAH: Tiada.
 - DIPADAM: Tiada.
+- DIUBAH (2 fail):
+  * .github/workflows/build-apk.yml:
+    - Baiki escape tanda petik berganda (\") pada arahan sed versionName di Langkah 4 (Kemas Kini Versi dalam Gradle) yang sebelum ini menyebabkan ralat Bash "unexpected EOF while looking for matching '"'" (exit code 2).
+    - Semua blok shell (run: |) telah disahkan lulus semakan sintaks bash -n dan kedua-dua blok Python heredoc lulus ast.parse.
+  * PANDUAN_HANDOFF_AI.txt (rekod hotfix, status kerja, dan arahan push).
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- DISAHKAN LENGKAP & SELARAS HUJUNG KE HUJUNG (GITHUB ACTIONS <-> ANDROID APP):
-  * Workflow .github/workflows/build-apk.yml menjana version.json dengan medan tepat (versionCode, versionName, fileName, apkUrl, size, sha256, releaseNotes, updatedAt) yang dibaca terus oleh AppUpdateManager.kt.
-  * UpdateDownloadService.kt menggunakan foreground service dataSync + PARTIAL_WAKE_LOCK supaya muat turun kekal diteruskan walaupun skrin padam.
-  * Pengesahan saiz & SHA-256 dijalankan sebelum MintLinkForegroundService.pauseForUpdate() dan PackageInstaller.Session.commit().
-  * SettingsScreen.kt (ManualUpdateCard) & InstallResultReceiver.kt menyediakan fallback reopenInstallerFromStuckState() via FileProvider bagi mengelakkan install freeze.
+- DISAHKAN UTUH & SELARAS HUJUNG KE HUJUNG:
+  * Tiada perubahan pada kod kemas kini manual Android (SettingsScreen.kt ManualUpdateCard, UpdateDownloadService.kt dengan PARTIAL_WAKE_LOCK skrin padam, AppUpdateManager.kt dengan pengesahan saiz/SHA-256 + PackageInstaller.Session + ACTION_PAUSE_FOR_UPDATE + reopenInstallerFromStuckState, dan InstallResultReceiver.kt).
+  * Workflow .github/workflows/build-apk.yml kekal menjana version.json lengkap untuk dibaca aplikasi.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
@@ -135,26 +131,21 @@ REKOD STATUS KERJA (PERATURAN #7)
 - Fasa 4: MintLinkApp, MintLinkViewModel, MainActivity, dan 4 skrin utama AMOLED Dark Tonal Minimalism termasuk sambungan penuh Kemas Kini Manual (MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip).
 - Fasa 5: Server Python ringan Linux Mint 27 Xfce, papan pemuka QR AMOLED tempatan, pemasang install.sh, pintasan menu Xfce & ikon SVG (MintLink_Fasa5_LinuxMint_Server.zip).
 - Fasa 6: GitHub Actions (.github/workflows/build-apk.yml), README.md, dan pembaikan pemasang Python 3.14 / talian perlahan (MintLink_Fasa6_Workflow_Docs_FixInstall.zip).
+- Hotfix Workflow: Baiki tanda petik sed versionName dalam .github/workflows/build-apk.yml (MintLink_Hotfix_Workflow_Sed.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa6_Workflow_Docs_FixInstall.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main untuk mencetuskan binaan APK Release pertama di GitHub Actions.
-- Jalankan semula bash ~/Projek/MintLink/linux-server/install.sh untuk melengkapkan pemasangan server di Linux Mint 27 Xfce.
+- Ekstrak MintLink_Hotfix_Workflow_Sed.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main untuk membina APK Release pertama di GitHub Actions.
 
 [DALAM PERANCANGAN]
-- Semak log binaan GitHub Actions pertama dan pasang MintLink-vX.X.X-signed.apk pada telefon Realme 9i.
-- Uji pair QR antara Realme 9i dan Linux Mint 27 Xfce (hantar fail/teks, sync papan keratan, kawalan pantas & arahan ADB).
+- Sahkan binaan GitHub Actions berjaya menghasilkan MintLink-vX.X.X-signed.apk dan MintLink-Linux-vX.X.X.tar.gz.
+- Pasang APK di telefon Realme 9i dan uji sambungan pair QR dengan Linux Mint 27 Xfce.
 
 ================================================================================
-ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 6 + PULL, REBASE & PUSH)
+ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK HOTFIX + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa6_Workflow_Docs_FixInstall.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 6: Tambah workflow GitHub Actions APK/Linux, README dan baiki pemasang Python") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
-
-================================================================================
-ARAHAN PASANG SERVER LINUX MINT (SELEPAS EKSTRAK FASA 6)
-================================================================================
-bash ~/Projek/MintLink/linux-server/install.sh
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Hotfix_Workflow_Sed.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki tanda petik sed versionName dalam workflow build-apk.yml") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMUX (JIKA PUSH DARI TELEFON)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa6_Workflow_Docs_FixInstall.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 6: Tambah workflow GitHub Actions APK/Linux, README dan baiki pemasang Python") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Hotfix_Workflow_Sed.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki tanda petik sed versionName dalam workflow build-apk.yml") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

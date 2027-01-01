@@ -17,6 +17,7 @@ import com.muzrc.mintlink.data.MintLinkConfig
 import com.muzrc.mintlink.data.MintLinkPreferences
 import com.muzrc.mintlink.data.RemoteReleaseInfo
 import com.muzrc.mintlink.data.ServerInfo
+import com.muzrc.mintlink.data.ShizukuStatus
 import com.muzrc.mintlink.data.TransferDirection
 import com.muzrc.mintlink.data.TransferRecord
 import com.muzrc.mintlink.data.TransferType
@@ -28,6 +29,7 @@ import com.muzrc.mintlink.network.MintLinkRealtimeHub
 import com.muzrc.mintlink.network.RealtimeEvent
 import com.muzrc.mintlink.service.MintLinkForegroundService
 import com.muzrc.mintlink.service.UpdateDownloadService
+import com.muzrc.mintlink.shizuku.ShizukuBridge
 import com.muzrc.mintlink.util.LocaleManager
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +65,10 @@ class MintLinkViewModel(application: Application) : AndroidViewModel(application
     val latestClipboard: StateFlow<String> = MintLinkRealtimeHub.latestClipboard
     val lastError: StateFlow<String?> = MintLinkRealtimeHub.lastError
 
+    val shizukuStatus: StateFlow<ShizukuStatus> = ShizukuBridge.status
+    val shizukuVersion: StateFlow<Int> = ShizukuBridge.shizukuVersion
+    val shizukuLastLog: StateFlow<String> = ShizukuBridge.lastLog
+
     val updateCheckState: StateFlow<UpdateCheckUiState> = AppUpdateManager.checkState
     val updateDownloadState: StateFlow<UpdateDownloadState> = AppUpdateManager.downloadState
 
@@ -87,6 +93,7 @@ class MintLinkViewModel(application: Application) : AndroidViewModel(application
     private var autoConnectAttempted = false
 
     init {
+        ShizukuBridge.init(appContext)
         viewModelScope.launch {
             MintLinkRealtimeHub.events.collect { event ->
                 when (event) {
@@ -115,6 +122,95 @@ class MintLinkViewModel(application: Application) : AndroidViewModel(application
             if (cfg.isConfigured && cfg.autoReconnect && connectionState.value == ConnectionState.DISCONNECTED) {
                 connect()
             }
+            if (cfg.shizukuEnabled) {
+                ShizukuBridge.ensureRunningIfEnabled(appContext, cfg, forceManual = false)
+            }
+        }
+    }
+
+    fun refreshShizukuStatus() {
+        ShizukuBridge.refreshStatus(appContext)
+    }
+
+    fun setShizukuEnabled(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setShizukuEnabled(enabled)
+            if (enabled) {
+                val cfg = prefs.getConfigSnapshot()
+                ShizukuBridge.ensureRunningIfEnabled(appContext, cfg, forceManual = false)
+            } else {
+                ShizukuBridge.refreshStatus(appContext)
+            }
+        }
+    }
+
+    fun setShizukuAutoStart(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setShizukuAutoStart(enabled)
+            if (enabled) {
+                val cfg = prefs.getConfigSnapshot()
+                ShizukuBridge.ensureRunningIfEnabled(appContext, cfg, forceManual = false)
+            }
+        }
+    }
+
+    fun setShizukuSilentUpdate(enabled: Boolean) {
+        viewModelScope.launch {
+            prefs.setShizukuSilentUpdate(enabled)
+        }
+    }
+
+    fun saveShizukuAuth(rawAuth: String) {
+        val cleaned = rawAuth.trim()
+        viewModelScope.launch {
+            prefs.setShizukuAuth(cleaned)
+            emitToast(appContext.getString(R.string.shizuku_auth_saved))
+            if (cleaned.isNotBlank()) {
+                val cfg = prefs.getConfigSnapshot()
+                if (cfg.shizukuEnabled && cfg.shizukuAutoStart) {
+                    ShizukuBridge.ensureRunningIfEnabled(appContext, cfg, forceManual = false)
+                }
+            }
+        }
+    }
+
+    fun requestShizukuPermission() {
+        val requested = ShizukuBridge.requestPermission(appContext)
+        if (!requested) {
+            ShizukuBridge.refreshStatus(appContext)
+        }
+    }
+
+    fun startShizukuNow(authInput: String) {
+        viewModelScope.launch {
+            val trimmed = authInput.trim()
+            if (trimmed.isNotBlank()) {
+                prefs.setShizukuAuth(trimmed)
+            }
+            val cfg = prefs.getConfigSnapshot()
+            if (cfg.shizukuAuth.isBlank()) {
+                emitToast(appContext.getString(R.string.shizuku_auth_required))
+                return@launch
+            }
+            val status = ShizukuBridge.ensureRunningIfEnabled(appContext, cfg, forceManual = true)
+            if (status == ShizukuStatus.PERMISSION_REQUIRED) {
+                ShizukuBridge.requestPermission(appContext)
+            }
+        }
+    }
+
+    fun stopShizukuNow(authInput: String) {
+        viewModelScope.launch {
+            val trimmed = authInput.trim()
+            if (trimmed.isNotBlank()) {
+                prefs.setShizukuAuth(trimmed)
+            }
+            val cfg = prefs.getConfigSnapshot()
+            if (cfg.shizukuAuth.isBlank()) {
+                emitToast(appContext.getString(R.string.shizuku_auth_required))
+                return@launch
+            }
+            ShizukuBridge.sendStopIntent(appContext, cfg.shizukuAuth)
         }
     }
 

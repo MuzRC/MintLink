@@ -118,8 +118,33 @@
     <string name="settings_perm_notif">Notifikasi</string>
     <string name="settings_perm_camera">Kamera (QR)</string>
     <string name="settings_perm_install">Pasang APK</string>
+    <string name="settings_perm_shizuku">API Shizuku</string>
     <string name="settings_perm_grant">Benar</string>
     <string name="settings_perm_ok">OK</string>
+
+    <!-- Kad Integrasi Shizuku -->
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_sub">Auto-kesan &amp; pasang kemas kini senyap</string>
+    <string name="shizuku_status_ready">AKTIF</string>
+    <string name="shizuku_status_starting">MULA</string>
+    <string name="shizuku_status_perm">BENAR</string>
+    <string name="shizuku_status_stopped">HENTI</string>
+    <string name="shizuku_status_missing">TIADA</string>
+    <string name="shizuku_auto_start">Auto-Mula Shizuku</string>
+    <string name="shizuku_auto_start_sub">Cetus melalui Intent bila aplikasi dibuka</string>
+    <string name="shizuku_silent_update">Kemas Kini Senyap</string>
+    <string name="shizuku_silent_update_sub">Pasang APK baharu tanpa dialog pengesahan</string>
+    <string name="shizuku_auth_label">Kunci Auth Shizuku</string>
+    <string name="shizuku_auth_hint">Tampal auth dari Intents Shizuku</string>
+    <string name="shizuku_auth_saved">Kunci auth disimpan di telefon</string>
+    <string name="shizuku_auth_required">Masukkan Kunci Auth Shizuku dahulu</string>
+    <string name="shizuku_action_start">Mula</string>
+    <string name="shizuku_action_stop">Henti</string>
+    <string name="shizuku_action_grant">Benarkan</string>
+    <string name="shizuku_ver_fmt">API Shizuku v%1$d</string>
+    <string name="shizuku_not_installed_note">Shizuku belum dipasang. MintLink tetap berfungsi seperti biasa.</string>
+    <string name="shizuku_help_title">Auto-Kesan &amp; Mula Shizuku</string>
+    <string name="shizuku_help_body">Mengesan status Shizuku secara automatik. Apabila Auto-Mula aktif bersama Kunci Auth tempatan anda, MintLink menghantar broadcast intent START (source: MintLink) dan memasang kemas kini secara senyap dengan sandaran PackageInstaller selamat.</string>
 
     <!-- Seksyen Kemas Kini Manual (Peraturan #8) -->
     <string name="update_section_title">Kemas Kini Aplikasi</string>
@@ -137,7 +162,7 @@
     <string name="update_download_failed">Muat turun gagal</string>
     <string name="update_sha_mismatch">Pengesahan integriti fail gagal</string>
     <string name="update_help_title">Kemas Kini Manual Dalam Aplikasi</string>
-    <string name="update_help_body">Menyemak version.json daripada GitHub Releases, memuat turun melalui servis latar belakang dengan wake-lock supaya tidak terhenti apabila skrin padam, mengesahkan SHA-256, dan membuka pemasang APK dengan selamat.</string>
+    <string name="update_help_body">Menyemak version.json daripada GitHub Releases, memuat turun melalui servis latar belakang dengan wake-lock supaya tidak terhenti apabila skrin padam, mengesahkan SHA-256, dan memasang secara senyap melalui Shizuku atau pemasang APK Android dengan selamat.</string>
 
     <!-- Notifikasi Servis -->
     <string name="notif_channel_sync">Sambungan Langsung MintLink</string>

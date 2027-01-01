@@ -64,7 +64,9 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.journeyapps.barcodescanner.ScanContract
 import com.journeyapps.barcodescanner.ScanOptions
+import com.muzrc.mintlink.data.ShizukuStatus
 import com.muzrc.mintlink.network.AppUpdateManager
+import com.muzrc.mintlink.shizuku.ShizukuBridge
 import com.muzrc.mintlink.ui.MintLinkViewModel
 import com.muzrc.mintlink.ui.screens.ConnectScreen
 import com.muzrc.mintlink.ui.screens.ControlScreen
@@ -104,6 +106,9 @@ private fun MintLinkRootApp(viewModel: MintLinkViewModel) {
     val serverInfo by viewModel.serverInfo.collectAsState()
     val latestClipboard by viewModel.latestClipboard.collectAsState()
     val lastError by viewModel.lastError.collectAsState()
+    val shizukuStatus by viewModel.shizukuStatus.collectAsState()
+    val shizukuVersion by viewModel.shizukuVersion.collectAsState()
+    val shizukuLastLog by viewModel.shizukuLastLog.collectAsState()
     val isUploading by viewModel.isUploading.collectAsState()
     val uploadProgress by viewModel.uploadProgress.collectAsState()
     val isSendingText by viewModel.isSendingText.collectAsState()
@@ -115,7 +120,7 @@ private fun MintLinkRootApp(viewModel: MintLinkViewModel) {
     var selectedTab by rememberSaveable { mutableIntStateOf(0) }
     val snackbarHostState = remember { SnackbarHostState() }
 
-    fun readPermissionSummary(): PermissionSummary {
+    fun readPermissionSummary(currentShizuku: ShizukuStatus = shizukuStatus): PermissionSummary {
         val notifOk = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ContextCompat.checkSelfPermission(
                 context,
@@ -129,19 +134,28 @@ private fun MintLinkRootApp(viewModel: MintLinkViewModel) {
             Manifest.permission.CAMERA
         ) == PackageManager.PERMISSION_GRANTED
         val installOk = AppUpdateManager.canRequestPackageInstalls(context)
+        val shizukuInstalled = ShizukuBridge.isShizukuInstalled(context)
+        val shizukuGranted = currentShizuku == ShizukuStatus.READY
         return PermissionSummary(
             notificationsGranted = notifOk,
             cameraGranted = camOk,
-            installPackagesGranted = installOk
+            installPackagesGranted = installOk,
+            shizukuInstalled = shizukuInstalled,
+            shizukuGranted = shizukuGranted
         )
     }
 
     var permissions by remember { mutableStateOf(readPermissionSummary()) }
 
+    LaunchedEffect(shizukuStatus) {
+        permissions = readPermissionSummary(shizukuStatus)
+    }
+
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                permissions = readPermissionSummary()
+                viewModel.refreshShizukuStatus()
+                permissions = readPermissionSummary(ShizukuBridge.status.value)
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
@@ -293,12 +307,22 @@ private fun MintLinkRootApp(viewModel: MintLinkViewModel) {
                 3 -> SettingsScreen(
                     config = config,
                     permissions = permissions,
+                    shizukuStatus = shizukuStatus,
+                    shizukuVersion = shizukuVersion,
+                    shizukuLastLog = shizukuLastLog,
                     updateCheckState = updateCheckState,
                     updateDownloadState = updateDownloadState,
                     onSelectLanguage = { viewModel.setLanguage(it) },
                     onSetAutoReconnect = { viewModel.setAutoReconnect(it) },
                     onSetBackgroundSync = { viewModel.setBackgroundSync(it) },
                     onSetTimeoutSeconds = { viewModel.setTimeoutSeconds(it) },
+                    onSetShizukuEnabled = { viewModel.setShizukuEnabled(it) },
+                    onSetShizukuAutoStart = { viewModel.setShizukuAutoStart(it) },
+                    onSetShizukuSilentUpdate = { viewModel.setShizukuSilentUpdate(it) },
+                    onSaveShizukuAuth = { viewModel.saveShizukuAuth(it) },
+                    onRequestShizukuPermission = { viewModel.requestShizukuPermission() },
+                    onStartShizuku = { viewModel.startShizukuNow(it) },
+                    onStopShizuku = { viewModel.stopShizukuNow(it) },
                     onRequestNotificationPermission = {
                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                             notifPermLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)

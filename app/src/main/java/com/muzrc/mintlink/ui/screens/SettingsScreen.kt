@@ -1,5 +1,6 @@
 package com.muzrc.mintlink.ui.screens
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -17,16 +18,27 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.InstallMobile
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Save
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.SystemUpdate
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Visibility
+import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,12 +46,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.muzrc.mintlink.BuildConfig
 import com.muzrc.mintlink.R
 import com.muzrc.mintlink.data.MintLinkConfig
 import com.muzrc.mintlink.data.RemoteReleaseInfo
+import com.muzrc.mintlink.data.ShizukuStatus
 import com.muzrc.mintlink.data.UpdateCheckUiState
 import com.muzrc.mintlink.data.UpdateDownloadState
 import com.muzrc.mintlink.ui.components.CollapsibleTonalCard
@@ -58,24 +73,39 @@ import com.muzrc.mintlink.util.LocaleManager
 data class PermissionSummary(
     val notificationsGranted: Boolean,
     val cameraGranted: Boolean,
-    val installPackagesGranted: Boolean
+    val installPackagesGranted: Boolean,
+    val shizukuInstalled: Boolean = false,
+    val shizukuGranted: Boolean = false
 ) {
+    val totalCount: Int
+        get() = if (shizukuInstalled) 4 else 3
     val grantedCount: Int
-        get() = listOf(notificationsGranted, cameraGranted, installPackagesGranted).count { it }
+        get() = listOf(notificationsGranted, cameraGranted, installPackagesGranted).count { it } +
+            if (shizukuInstalled && shizukuGranted) 1 else 0
     val allGranted: Boolean
-        get() = grantedCount == 3
+        get() = grantedCount == totalCount
 }
 
 @Composable
 fun SettingsScreen(
     config: MintLinkConfig,
     permissions: PermissionSummary,
+    shizukuStatus: ShizukuStatus,
+    shizukuVersion: Int,
+    shizukuLastLog: String,
     updateCheckState: UpdateCheckUiState,
     updateDownloadState: UpdateDownloadState,
     onSelectLanguage: (String) -> Unit,
     onSetAutoReconnect: (Boolean) -> Unit,
     onSetBackgroundSync: (Boolean) -> Unit,
     onSetTimeoutSeconds: (Int) -> Unit,
+    onSetShizukuEnabled: (Boolean) -> Unit,
+    onSetShizukuAutoStart: (Boolean) -> Unit,
+    onSetShizukuSilentUpdate: (Boolean) -> Unit,
+    onSaveShizukuAuth: (String) -> Unit,
+    onRequestShizukuPermission: () -> Unit,
+    onStartShizuku: (String) -> Unit,
+    onStopShizuku: (String) -> Unit,
     onRequestNotificationPermission: () -> Unit,
     onRequestCameraPermission: () -> Unit,
     onRequestInstallPermission: () -> Unit,
@@ -179,11 +209,28 @@ fun SettingsScreen(
             }
         }
 
-        // Kebenaran Sistem (Auto-Lipat bila lengkap 3/3)
+        // Kad Kawalan Shizuku (Auto-Detect, Auto-Run & Kemas Kini Senyap - Progressive Disclosure)
+        item {
+            ShizukuControlCard(
+                config = config,
+                shizukuStatus = shizukuStatus,
+                shizukuVersion = shizukuVersion,
+                shizukuLastLog = shizukuLastLog,
+                onSetEnabled = onSetShizukuEnabled,
+                onSetAutoStart = onSetShizukuAutoStart,
+                onSetSilentUpdate = onSetShizukuSilentUpdate,
+                onSaveAuth = onSaveShizukuAuth,
+                onRequestPermission = onRequestShizukuPermission,
+                onStartShizuku = onStartShizuku,
+                onStopShizuku = onStopShizuku
+            )
+        }
+
+        // Kebenaran Sistem (Auto-Lipat bila lengkap)
         item {
             CollapsibleTonalCard(
                 title = stringResource(R.string.settings_permissions),
-                badgeText = "${permissions.grantedCount}/3",
+                badgeText = "${permissions.grantedCount}/${permissions.totalCount}",
                 badgeColor = if (permissions.allGranted) MintLinkColors.SemanticSuccess else MintLinkColors.SemanticWarning,
                 expanded = permissionsExpanded,
                 onToggleExpand = { permissionsExpanded = !permissionsExpanded },
@@ -206,6 +253,20 @@ fun SettingsScreen(
                     granted = permissions.installPackagesGranted,
                     onGrant = onRequestInstallPermission
                 )
+                if (permissions.shizukuInstalled) {
+                    TonalDivider()
+                    PermissionRow(
+                        label = stringResource(R.string.settings_perm_shizuku),
+                        granted = permissions.shizukuGranted,
+                        onGrant = {
+                            if (shizukuStatus == ShizukuStatus.PERMISSION_REQUIRED) {
+                                onRequestShizukuPermission()
+                            } else {
+                                onStartShizuku(config.shizukuAuth)
+                            }
+                        }
+                    )
+                }
             }
         }
 
@@ -220,6 +281,246 @@ fun SettingsScreen(
                 onInstallApk = onInstallApk,
                 onReopenInstaller = onReopenInstaller
             )
+        }
+    }
+}
+
+@Composable
+private fun ShizukuControlCard(
+    config: MintLinkConfig,
+    shizukuStatus: ShizukuStatus,
+    shizukuVersion: Int,
+    shizukuLastLog: String,
+    onSetEnabled: (Boolean) -> Unit,
+    onSetAutoStart: (Boolean) -> Unit,
+    onSetSilentUpdate: (Boolean) -> Unit,
+    onSaveAuth: (String) -> Unit,
+    onRequestPermission: () -> Unit,
+    onStartShizuku: (String) -> Unit,
+    onStopShizuku: (String) -> Unit
+) {
+    var authInput by rememberSaveable { mutableStateOf(config.shizukuAuth) }
+    var showAuthText by remember { mutableStateOf(false) }
+
+    LaunchedEffect(config.shizukuAuth) {
+        if (config.shizukuAuth.isNotBlank() && authInput.isBlank()) {
+            authInput = config.shizukuAuth
+        }
+    }
+
+    val (badgeText, badgeColor, badgePulsing) = when (shizukuStatus) {
+        ShizukuStatus.READY -> Triple(
+            stringResource(R.string.shizuku_status_ready),
+            MintLinkColors.SemanticSuccess,
+            true
+        )
+        ShizukuStatus.STARTING -> Triple(
+            stringResource(R.string.shizuku_status_starting),
+            MintLinkColors.AccentPrimary,
+            true
+        )
+        ShizukuStatus.PERMISSION_REQUIRED -> Triple(
+            stringResource(R.string.shizuku_status_perm),
+            MintLinkColors.SemanticWarning,
+            false
+        )
+        ShizukuStatus.STOPPED -> Triple(
+            stringResource(R.string.shizuku_status_stopped),
+            MintLinkColors.TextSecondary,
+            false
+        )
+        ShizukuStatus.NOT_INSTALLED -> Triple(
+            stringResource(R.string.shizuku_status_missing),
+            MintLinkColors.TextSecondary,
+            false
+        )
+    }
+
+    val cardAccent = when {
+        !config.shizukuEnabled -> null
+        shizukuStatus == ShizukuStatus.READY -> MintLinkColors.SemanticSuccess
+        shizukuStatus == ShizukuStatus.STARTING -> MintLinkColors.AccentPrimary
+        shizukuStatus == ShizukuStatus.PERMISSION_REQUIRED -> MintLinkColors.SemanticWarning
+        else -> null
+    }
+
+    TonalDarkCard(accentColor = cardAccent) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                modifier = Modifier.weight(1f)
+            ) {
+                Text(
+                    text = stringResource(R.string.shizuku_title),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                InfoHelpIconButton(
+                    title = stringResource(R.string.shizuku_help_title),
+                    description = stringResource(R.string.shizuku_help_body)
+                )
+            }
+            StatusPillBadge(
+                text = badgeText,
+                accentColor = badgeColor,
+                pulsing = badgePulsing
+            )
+        }
+
+        if (shizukuStatus == ShizukuStatus.NOT_INSTALLED) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = stringResource(R.string.shizuku_not_installed_note),
+                style = MaterialTheme.typography.bodySmall
+            )
+        } else {
+            Spacer(modifier = Modifier.height(4.dp))
+            MinimalSwitchRow(
+                title = stringResource(R.string.shizuku_title),
+                subtitle = if (shizukuVersion > 0) {
+                    stringResource(R.string.shizuku_ver_fmt, shizukuVersion)
+                } else {
+                    stringResource(R.string.shizuku_sub)
+                },
+                checked = config.shizukuEnabled,
+                onCheckedChange = onSetEnabled
+            )
+
+            AnimatedVisibility(visible = config.shizukuEnabled) {
+                Column {
+                    TonalDivider()
+                    MinimalSwitchRow(
+                        title = stringResource(R.string.shizuku_auto_start),
+                        subtitle = stringResource(R.string.shizuku_auto_start_sub),
+                        checked = config.shizukuAutoStart,
+                        onCheckedChange = onSetAutoStart
+                    )
+                    MinimalSwitchRow(
+                        title = stringResource(R.string.shizuku_silent_update),
+                        subtitle = stringResource(R.string.shizuku_silent_update_sub),
+                        checked = config.shizukuSilentUpdate,
+                        onCheckedChange = onSetSilentUpdate
+                    )
+
+                    TonalDivider()
+                    OutlinedTextField(
+                        value = authInput,
+                        onValueChange = { authInput = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        visualTransformation = if (showAuthText) {
+                            VisualTransformation.None
+                        } else {
+                            PasswordVisualTransformation()
+                        },
+                        label = {
+                            Text(
+                                text = stringResource(R.string.shizuku_auth_label),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        placeholder = {
+                            Text(
+                                text = stringResource(R.string.shizuku_auth_hint),
+                                color = MintLinkColors.TextSecondary.copy(alpha = 0.65f),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        trailingIcon = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                IconButton(
+                                    onClick = { showAuthText = !showAuthText },
+                                    modifier = Modifier.size(36.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = if (showAuthText) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                        contentDescription = null,
+                                        tint = MintLinkColors.TextSecondary,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                                if (authInput.trim() != config.shizukuAuth) {
+                                    IconButton(
+                                        onClick = { onSaveAuth(authInput) },
+                                        modifier = Modifier.size(36.dp)
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Save,
+                                            contentDescription = stringResource(R.string.action_save),
+                                            tint = MintLinkColors.AccentPrimary,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            }
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedTextColor = MintLinkColors.TextPrimary,
+                            unfocusedTextColor = MintLinkColors.TextPrimary,
+                            focusedContainerColor = MintLinkColors.Background,
+                            unfocusedContainerColor = MintLinkColors.Background,
+                            focusedBorderColor = MintLinkColors.AccentPrimary,
+                            unfocusedBorderColor = MintLinkColors.Outline,
+                            focusedLabelColor = MintLinkColors.AccentPrimary,
+                            unfocusedLabelColor = MintLinkColors.TextSecondary,
+                            cursorColor = MintLinkColors.AccentPrimary
+                        )
+                    )
+
+                    Spacer(modifier = Modifier.height(10.dp))
+                    if (shizukuStatus == ShizukuStatus.PERMISSION_REQUIRED) {
+                        GradientActionButton(
+                            text = stringResource(R.string.shizuku_action_grant),
+                            onClick = onRequestPermission,
+                            icon = Icons.Rounded.VerifiedUser,
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                        Spacer(modifier = Modifier.height(8.dp))
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        GradientActionButton(
+                            text = stringResource(R.string.shizuku_action_start),
+                            onClick = { onStartShizuku(authInput) },
+                            enabled = shizukuStatus != ShizukuStatus.STARTING &&
+                                (authInput.isNotBlank() || config.shizukuAuth.isNotBlank()),
+                            loading = shizukuStatus == ShizukuStatus.STARTING,
+                            icon = Icons.Rounded.PlayArrow,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TonalOutlineButton(
+                            text = stringResource(R.string.shizuku_action_stop),
+                            onClick = { onStopShizuku(authInput) },
+                            accentColor = MintLinkColors.SemanticDanger,
+                            enabled = authInput.isNotBlank() || config.shizukuAuth.isNotBlank(),
+                            icon = Icons.Rounded.Stop,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+
+                    if (shizukuLastLog.isNotBlank()) {
+                        Spacer(modifier = Modifier.height(8.dp))
+                        Text(
+                            text = shizukuLastLog,
+                            style = MaterialTheme.typography.bodySmall,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    }
+                }
+            }
         }
     }
 }
@@ -373,7 +674,6 @@ private fun ManualUpdateCard(
             style = MaterialTheme.typography.bodySmall
         )
 
-        // Paparan ikut keadaan muat turun / semakan
         Spacer(modifier = Modifier.height(10.dp))
         when (downloadState) {
             is UpdateDownloadState.Downloading -> {

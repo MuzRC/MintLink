@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa Shizuku 1 - Teras Shizuku API, Auto-Detect/Run & Kemas Kini Senyap)
+Kemaskini Terakhir: 2027-01-01 (Fasa Shizuku 2 - UI Kad Shizuku AMOLED, Kebenaran & Dwibahasa)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -38,31 +38,31 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │   └── workflows
 │       └── build-apk.yml
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa Shizuku 1]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa Shizuku 2]
 ├── README.md
 ├── app
-│   ├── build.gradle.kts                                    [DIUBAH - Fasa Shizuku 1]
-│   ├── proguard-rules.pro                                  [DIUBAH - Fasa Shizuku 1]
+│   ├── build.gradle.kts
+│   ├── proguard-rules.pro
 │   └── src
 │       └── main
-│           ├── AndroidManifest.xml                         [DIUBAH - Fasa Shizuku 1]
+│           ├── AndroidManifest.xml
 │           ├── aidl
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
 │           │               └── shizuku
-│           │                   └── IShellUserService.aidl  [DITAMBAH - Fasa Shizuku 1]
+│           │                   └── IShellUserService.aidl
 │           ├── java
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
-│           │               ├── MainActivity.kt
-│           │               ├── MintLinkApp.kt              [DIUBAH - Fasa Shizuku 1]
+│           │               ├── MainActivity.kt             [DIUBAH - Fasa Shizuku 2]
+│           │               ├── MintLinkApp.kt
 │           │               ├── data
-│           │               │   ├── MintLinkModels.kt       [DIUBAH - Fasa Shizuku 1]
-│           │               │   └── MintLinkPreferences.kt  [DIUBAH - Fasa Shizuku 1]
+│           │               │   ├── MintLinkModels.kt
+│           │               │   └── MintLinkPreferences.kt
 │           │               ├── network
-│           │               │   ├── AppUpdateManager.kt     [DIUBAH - Fasa Shizuku 1]
+│           │               │   ├── AppUpdateManager.kt
 │           │               │   ├── MintLinkClient.kt
 │           │               │   └── MintLinkRealtimeHub.kt
 │           │               ├── service
@@ -70,16 +70,16 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │           │               │   ├── MintLinkForegroundService.kt
 │           │               │   └── UpdateDownloadService.kt
 │           │               ├── shizuku
-│           │               │   ├── ShellUserService.kt       [DITAMBAH - Fasa Shizuku 1]
-│           │               │   └── ShizukuBridge.kt          [DITAMBAH - Fasa Shizuku 1]
+│           │               │   ├── ShellUserService.kt
+│           │               │   └── ShizukuBridge.kt
 │           │               ├── ui
-│           │               │   ├── MintLinkViewModel.kt
+│           │               │   ├── MintLinkViewModel.kt    [DIUBAH - Fasa Shizuku 2]
 │           │               │   ├── components
 │           │               │   │   └── MintLinkUiKit.kt
 │           │               │   ├── screens
 │           │               │   │   ├── ConnectScreen.kt
 │           │               │   │   ├── ControlScreen.kt
-│           │               │   │   ├── SettingsScreen.kt
+│           │               │   │   ├── SettingsScreen.kt   [DIUBAH - Fasa Shizuku 2]
 │           │               │   │   └── TransferScreen.kt
 │           │               │   └── theme
 │           │               │       ├── Color.kt
@@ -95,10 +95,10 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │               │   ├── ic_launcher.xml
 │               │   └── ic_launcher_round.xml
 │               ├── values
-│               │   ├── strings.xml
+│               │   ├── strings.xml                         [DIUBAH - Fasa Shizuku 2]
 │               │   └── themes.xml
 │               ├── values-ms
-│               │   └── strings.xml
+│               │   └── strings.xml                         [DIUBAH - Fasa Shizuku 2]
 │               └── xml
 │                   └── file_paths.xml
 ├── build.gradle.kts
@@ -117,31 +117,29 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - FASA SHIZUKU 1 (MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip)]
-- DITAMBAH (3 fail):
-  * app/src/main/aidl/com/muzrc/mintlink/shizuku/IShellUserService.aidl
-    - Antaramuka AIDL UserService Shizuku (destroy = 16777114, runShell, installApkFd via ParcelFileDescriptor).
-  * app/src/main/java/com/muzrc/mintlink/shizuku/ShellUserService.kt
-    - Pelaksana UserService UID 2000 yang menyokong silent APK install terus menerusi strim ParcelFileDescriptor ke "pm install -r -S <size>" (elak ralat kebenaran SELinux/DAC).
-  * app/src/main/java/com/muzrc/mintlink/shizuku/ShizukuBridge.kt
-    - Pengurus Shizuku menyeluruh: auto-detect (pingBinder + listener), auto-run melalui Broadcast Intent moe.shizuku.privileged.api.START/STOP dengan extra auth & source="MintLink" (perlindungan cooldown 20s), mohon kebenaran, dan pengikatan UserService selamat.
-- DIUBAH (8 fail):
-  * app/build.gradle.kts: aktifkan aidl = true dan tambah dependensi dev.rikka.shizuku:api:13.1.5 + provider:13.1.5.
-  * app/src/main/AndroidManifest.xml: tambah <queries> untuk moe.shizuku.privileged.api dan rikka.shizuku.ShizukuProvider.
-  * app/proguard-rules.pro: tambah peraturan keep untuk com.muzrc.mintlink.shizuku.** dan rikka.shizuku.**.
-  * app/src/main/java/com/muzrc/mintlink/data/MintLinkModels.kt: tambah enum ShizukuStatus dan medan Shizuku (shizukuEnabled, shizukuAutoStart, shizukuSilentUpdate, shizukuAuth) dalam MintLinkConfig.
-  * app/src/main/java/com/muzrc/mintlink/data/MintLinkPreferences.kt: simpan & baca konfigurasi Shizuku serta kunci auth secara tempatan dalam DataStore (tidak pernah hardcoded di GitHub).
-  * app/src/main/java/com/muzrc/mintlink/MintLinkApp.kt: inisialisasi ShizukuBridge.init() dan laksanakan auto-detect/auto-run bila aplikasi dilancarkan.
-  * app/src/main/java/com/muzrc/mintlink/network/AppUpdateManager.kt: cuba pemasangan senyap via Shizuku UserService dahulu apabila Shizuku aktif/auto-mula, dengan sandaran automatik serta-merta ke PackageInstaller.Session + FileProvider.
-  * PANDUAN_HANDOFF_AI.txt
+[REKOD PERUBAHAN FAIL - FASA SHIZUKU 2 (MintLink_Fasa_Shizuku2_UI_Tetapan.zip)]
+- DITAMBAH: Tiada.
 - DIPADAM: Tiada.
+- DIUBAH (6 fail):
+  * app/src/main/res/values/strings.xml & app/src/main/res/values-ms/strings.xml:
+    - Tambah 20 kunci dwibahasa (EN/BM sepadan 100%, jumlah 148 kunci) untuk kad Shizuku (status pill, suis Auto-Mula & Kemas Kini Senyap, ruangan Kunci Auth, butang Mula/Henti/Benarkan, dan info bantuan ?).
+  * app/src/main/java/com/muzrc/mintlink/ui/MintLinkViewModel.kt:
+    - Dedahkan StateFlow shizukuStatus, shizukuVersion, shizukuLastLog.
+    - Tambah kawalan penuh Shizuku (refreshShizukuStatus, setShizukuEnabled, setShizukuAutoStart, setShizukuSilentUpdate, saveShizukuAuth, requestShizukuPermission, startShizukuNow, stopShizukuNow) serta auto-detect/auto-run semasa pelancaran.
+  * app/src/main/java/com/muzrc/mintlink/ui/screens/SettingsScreen.kt:
+    - Tambah ShizukuControlCard (AMOLED Dark Tonal Minimalism, progressive disclosure) dengan lencana status live berdenyut, suis induk, suis Auto-Mula & Kemas Kini Senyap, medan Kunci Auth tersembunyi (butang papar/simpan), butang Benarkan (jika perlu), serta butang Mula & Henti Broadcast Intent.
+    - Kemas kini PermissionSummary & kad Kebenaran auto-lipat (3/3 jika Shizuku tiada, 4/4 jika Shizuku dipasang) supaya tidak menghalang auto-lipat apabila Shizuku tidak dipasang.
+    - Kekalkan ManualUpdateCard utuh 100%.
+  * app/src/main/java/com/muzrc/mintlink/MainActivity.kt:
+    - Sambungkan StateFlow & tindakan Shizuku ke SettingsScreen serta segar semula status Shizuku secara automatik pada Lifecycle.Event.ON_RESUME.
+  * PANDUAN_HANDOFF_AI.txt
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- DIPERKASA DENGAN SHIZUKU SILENT INSTALL + SANDARAN ANTI-FREEZE LENGKAP:
-  * Muat turun skrin padam kekal menggunakan UpdateDownloadService (dataSync + PARTIAL_WAKE_LOCK) & pengesahan saiz + SHA-256.
-  * Sebelum pemasangan, MintLinkForegroundService.pauseForUpdate() tetap dipanggil untuk mengelak install freeze.
-  * Jika Shizuku aktif (atau berjaya auto-mula melalui auth) & suis kemas kini senyap dihidupkan -> APK dipasang secara senyap melalui Shizuku UserService (ParcelFileDescriptor -> pm install -r -S).
-  * Jika Shizuku tidak dipasang, terhenti, atau gagal -> jatuh balik automatik ke PackageInstaller.Session dan butang "Buka Semula Pemasang" (reopenInstallerFromStuckState via FileProvider).
+- DISAHKAN LENGKAP & DIPERKASA DENGAN SHIZUKU SILENT UPDATE + SANDARAN ANTI-FREEZE:
+  * ManualUpdateCard dalam SettingsScreen.kt kekal utuh dengan semua keadaan (Idle, Checking, UpToDate, Available, Downloading %, Verifying SHA-256, Installing, WaitingUserAction, ReadyToInstall, Success, Error).
+  * Muat turun latar belakang menggunakan UpdateDownloadService (dataSync + PARTIAL_WAKE_LOCK) supaya terus berjalan walaupun skrin dimatikan.
+  * Apabila Shizuku aktif/auto-mula dan suis "Kemas Kini Senyap" dihidupkan, AppUpdateManager memasang APK secara senyap via Shizuku UserService selepas MintLinkForegroundService.pauseForUpdate().
+  * Jika Shizuku tiada/terhenti/gagal, pemasangan automatik jatuh balik ke PackageInstaller.Session + butang "Buka Semula Pemasang" (reopenInstallerFromStuckState via FileProvider) bagi mengelakkan install freeze.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
@@ -150,19 +148,21 @@ REKOD STATUS KERJA (PERATURAN #7)
 - Fasa 1-6: Projek teras Android AMOLED, 7 komponen UI Kit, dwibahasa EN/BM, rangkaian HTTP/WebSocket/QR, kemas kini manual skrin padam, server Python Linux Mint 27 Xfce, workflow GitHub Actions APK/Linux, dan README.
 - Hotfix Workflow & ControlScreen: Baiki sed versionName, baiki newline ControlScreen.kt, dan kemas kini Gemini 2.5 Flash.
 - Fasa Shizuku 1: Teras Shizuku API 13.1.5, IShellUserService.aidl, ShellUserService, ShizukuBridge (auto-detect, auto-run Broadcast Intent, cooldown 20s), penyimpanan auth tempatan, dan kemas kini manual senyap + fallback (MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip).
+- Fasa Shizuku 2: Kad kawalan Shizuku AMOLED (progressive disclosure), simpanan Kunci Auth dalam Tetapan, suis Auto-Mula & Kemas Kini Senyap, status kebenaran Shizuku dinamik (3/3 atau 4/4), dan teks dwibahasa EN/BM lengkap (MintLink_Fasa_Shizuku2_UI_Tetapan.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip ke ~/MintLink (Termux) atau ~/Projek/MintLink (Linux Mint), commit, pull --rebase, dan push ke main.
+- Ekstrak MintLink_Fasa_Shizuku2_UI_Tetapan.zip ke ~/MintLink (Termux) atau ~/Projek/MintLink (Linux Mint), commit, pull --rebase, dan push ke main untuk membina APK baharu dengan integrasi Shizuku penuh di GitHub Actions.
 
 [DALAM PERANCANGAN]
-- Fasa Shizuku 2: Tambah kad kawalan Shizuku AMOLED (progressive disclosure) di SettingsScreen.kt, teks dwibahasa (EN/BM), status kebenaran Shizuku dalam kad Kebenaran, ruangan simpan kunci auth tempatan, dan butang Mula/Henti/Benar Shizuku dalam MintLinkViewModel.kt & MainActivity.kt.
+- Semak binaan GitHub Actions dan muat turun MintLink-vX.X.X-signed.apk pada telefon Realme 9i.
+- Buka Tetapan -> Shizuku dalam MintLink, tampal Kunci Auth dari Intents Shizuku, tekan Simpan/Mula, dan sahkan status berubah ke AKTIF + rekod muncul dalam Connection log Shizuku.
 
 ================================================================================
-ARAHAN PANTAS TERMUX (EKSTRAK FASA SHIZUKU 1 + PULL, REBASE & PUSH)
+ARAHAN PANTAS TERMUX (EKSTRAK FASA SHIZUKU 2 + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip -d ~/MintLink && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 1: Teras Shizuku API, auto-detect/auto-run dan kemas kini senyap") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa_Shizuku2_UI_Tetapan.zip -d ~/MintLink && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMINAL LINUX MINT (JIKA PUSH DARI LAPTOP)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 1: Teras Shizuku API, auto-detect/auto-run dan kemas kini senyap") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa_Shizuku2_UI_Tetapan.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

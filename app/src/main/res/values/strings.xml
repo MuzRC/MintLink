@@ -118,8 +118,33 @@
     <string name="settings_perm_notif">Notifications</string>
     <string name="settings_perm_camera">Camera (QR)</string>
     <string name="settings_perm_install">Install APKs</string>
+    <string name="settings_perm_shizuku">Shizuku API</string>
     <string name="settings_perm_grant">Allow</string>
     <string name="settings_perm_ok">OK</string>
+
+    <!-- Shizuku Integration Card -->
+    <string name="shizuku_title">Shizuku</string>
+    <string name="shizuku_sub">Auto-detect &amp; silent APK update</string>
+    <string name="shizuku_status_ready">READY</string>
+    <string name="shizuku_status_starting">STARTING</string>
+    <string name="shizuku_status_perm">ALLOW</string>
+    <string name="shizuku_status_stopped">STOPPED</string>
+    <string name="shizuku_status_missing">MISSING</string>
+    <string name="shizuku_auto_start">Auto-Start Shizuku</string>
+    <string name="shizuku_auto_start_sub">Trigger via Intent when app opens</string>
+    <string name="shizuku_silent_update">Silent App Update</string>
+    <string name="shizuku_silent_update_sub">Install updates without confirmation dialog</string>
+    <string name="shizuku_auth_label">Shizuku Auth Key</string>
+    <string name="shizuku_auth_hint">Paste auth from Shizuku Intents</string>
+    <string name="shizuku_auth_saved">Auth key saved locally</string>
+    <string name="shizuku_auth_required">Enter Shizuku Auth Key first</string>
+    <string name="shizuku_action_start">Start</string>
+    <string name="shizuku_action_stop">Stop</string>
+    <string name="shizuku_action_grant">Authorize</string>
+    <string name="shizuku_ver_fmt">Shizuku API v%1$d</string>
+    <string name="shizuku_not_installed_note">Shizuku is not installed. MintLink continues working normally.</string>
+    <string name="shizuku_help_title">Shizuku Auto-Detect &amp; Run</string>
+    <string name="shizuku_help_body">Automatically detects if Shizuku is running. When Auto-Start is enabled with your local Auth Key, MintLink sends the START broadcast intent (source: MintLink) and installs app updates silently with safe PackageInstaller fallback.</string>
 
     <!-- Manual Update Section (Peraturan #8) -->
     <string name="update_section_title">App Update</string>
@@ -137,7 +162,7 @@
     <string name="update_download_failed">Download failed</string>
     <string name="update_sha_mismatch">File integrity check failed</string>
     <string name="update_help_title">Manual In-App Update</string>
-    <string name="update_help_body">Checks version.json on GitHub Releases, downloads in a wake-locked background service so turning the screen off will not interrupt it, verifies SHA-256, and opens Android PackageInstaller cleanly.</string>
+    <string name="update_help_body">Checks version.json on GitHub Releases, downloads in a wake-locked background service so turning the screen off will not interrupt it, verifies SHA-256, and installs silently via Shizuku or cleanly via Android PackageInstaller.</string>
 
     <!-- Foreground Notifications -->
     <string name="notif_channel_sync">MintLink Live Connection</string>

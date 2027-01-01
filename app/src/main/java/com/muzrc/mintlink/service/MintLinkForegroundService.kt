@@ -39,6 +39,7 @@ import okhttp3.WebSocketListener
 import org.json.JSONObject
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicLong
 
 class MintLinkForegroundService : Service() {
 
@@ -46,8 +47,13 @@ class MintLinkForegroundService : Service() {
     private lateinit var prefs: MintLinkPreferences
     private var clipboardManager: ClipboardManager? = null
 
+    private val connectionGeneration = AtomicLong(0L)
+
     @Volatile
     private var activeWebSocket: WebSocket? = null
+
+    @Volatile
+    private var activeEndpointKey: String = ""
 
     @Volatile
     private var latestConfig: MintLinkConfig = MintLinkConfig()
@@ -103,10 +109,16 @@ class MintLinkForegroundService : Service() {
                 }
                 return START_STICKY
             }
-            ACTION_RECONNECT, ACTION_START, null -> {
+            ACTION_RECONNECT -> {
                 userStopped = false
-                promoteToForeground(getString(R.string.notif_sync_disconnected))
-                startConnectionCycle()
+                promoteToForeground(currentStatusNotificationText())
+                startConnectionCycle(forceRestart = true)
+                return START_STICKY
+            }
+            ACTION_START, null -> {
+                userStopped = false
+                promoteToForeground(currentStatusNotificationText())
+                startConnectionCycle(forceRestart = false)
                 return START_STICKY
             }
         }
@@ -116,10 +128,14 @@ class MintLinkForegroundService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     override fun onDestroy() {
+        userStopped = true
+        connectionGeneration.incrementAndGet()
         runCatching { clipboardManager?.removePrimaryClipChangedListener(clipboardListener) }
         reconnectJob?.cancel()
-        runCatching { activeWebSocket?.close(1000, "Service destroyed") }
+        val oldWs = activeWebSocket
         activeWebSocket = null
+        activeEndpointKey = ""
+        runCatching { oldWs?.close(1000, "Service destroyed") }
         serviceScope.cancel()
         if (MintLinkRealtimeHub.connectionState.value != ConnectionState.DISCONNECTED) {
             MintLinkRealtimeHub.setConnectionState(ConnectionState.DISCONNECTED)
@@ -127,7 +143,20 @@ class MintLinkForegroundService : Service() {
         super.onDestroy()
     }
 
-    private fun startConnectionCycle() {
+    private fun endpointKey(cfg: MintLinkConfig): String =
+        "${cfg.host.trim()}:${cfg.port}:${cfg.token.trim()}"
+
+    private fun currentStatusNotificationText(): String {
+        return if (MintLinkRealtimeHub.connectionState.value == ConnectionState.CONNECTED) {
+            val hostLabel = MintLinkRealtimeHub.serverInfo.value?.hostname?.ifBlank { latestConfig.host }
+                ?: latestConfig.host.ifBlank { "Linux Mint" }
+            getString(R.string.notif_sync_connected, hostLabel)
+        } else {
+            getString(R.string.notif_sync_disconnected)
+        }
+    }
+
+    private fun startConnectionCycle(forceRestart: Boolean) {
         reconnectJob?.cancel()
         reconnectJob = serviceScope.launch {
             val cfg = prefs.getConfigSnapshot()
@@ -138,16 +167,50 @@ class MintLinkForegroundService : Service() {
                 return@launch
             }
 
-            MintLinkRealtimeHub.setConnectionState(ConnectionState.CONNECTING)
-            val pingResult = MintLinkClient.ping(cfg)
-            pingResult.onSuccess { info ->
-                MintLinkRealtimeHub.updateServerInfo(info)
-                prefs.updateLastHostName(info.hostname)
+            val nextKey = endpointKey(cfg)
+            val alreadyLiveOnSameHost = activeWebSocket != null &&
+                activeEndpointKey == nextKey &&
+                MintLinkRealtimeHub.connectionState.value == ConnectionState.CONNECTED
+
+            // Jika sudah bersambung ke hos & token yang sama, elak putuskan soket aktif
+            if (alreadyLiveOnSameHost && !forceRestart) {
+                MintLinkClient.ping(cfg).onSuccess { info ->
+                    MintLinkRealtimeHub.updateServerInfo(info)
+                    prefs.updateLastHostName(info.hostname)
+                    updateNotification(getString(R.string.notif_sync_connected, info.hostname.ifBlank { cfg.host }))
+                }
+                return@launch
             }
 
-            runCatching { activeWebSocket?.close(1000, "Reconnect") }
-            activeWebSocket = MintLinkClient.openWebSocket(cfg, object : WebSocketListener() {
+            // Naikkan generasi SEBELUM menutup soket lama supaya callback onClosed/onFailure lama diabaikan sepenuhnya
+            val myGen = connectionGeneration.incrementAndGet()
+            val previousWs = activeWebSocket
+            activeWebSocket = null
+            activeEndpointKey = nextKey
+            if (previousWs != null) {
+                runCatching { previousWs.close(1000, "Replaced") }
+            }
+
+            MintLinkRealtimeHub.setConnectionState(ConnectionState.CONNECTING)
+            MintLinkClient.ping(cfg).onSuccess { info ->
+                if (myGen == connectionGeneration.get()) {
+                    MintLinkRealtimeHub.updateServerInfo(info)
+                    prefs.updateLastHostName(info.hostname)
+                }
+            }
+
+            // Semak semula jika pengguna sempat hentikan servis ketika ping sedang berjalan
+            if (userStopped || myGen != connectionGeneration.get()) {
+                return@launch
+            }
+
+            val newWs = MintLinkClient.openWebSocket(cfg, object : WebSocketListener() {
                 override fun onOpen(webSocket: WebSocket, response: Response) {
+                    if (myGen != connectionGeneration.get() || userStopped) {
+                        runCatching { webSocket.close(1000, "Stale socket") }
+                        return
+                    }
+                    activeWebSocket = webSocket
                     reconnectAttempt = 0
                     val hostLabel = MintLinkRealtimeHub.serverInfo.value?.hostname?.ifBlank { cfg.host } ?: cfg.host
                     MintLinkRealtimeHub.setConnectionState(ConnectionState.CONNECTED)
@@ -155,33 +218,52 @@ class MintLinkForegroundService : Service() {
                 }
 
                 override fun onMessage(webSocket: WebSocket, text: String) {
+                    if (myGen != connectionGeneration.get()) return
                     handleIncomingWsMessage(text)
                 }
 
                 override fun onClosing(webSocket: WebSocket, code: Int, reason: String) {
-                    webSocket.close(1000, null)
+                    runCatching { webSocket.close(1000, null) }
                 }
 
                 override fun onClosed(webSocket: WebSocket, code: Int, reason: String) {
+                    // Abaikan acara onClosed daripada soket lama yang sengaja diganti
+                    if (myGen != connectionGeneration.get()) return
+                    if (activeWebSocket === webSocket) {
+                        activeWebSocket = null
+                    }
                     if (!userStopped) {
-                        scheduleReconnect(null)
+                        scheduleReconnect(null, expectedGen = myGen)
                     } else {
                         MintLinkRealtimeHub.setConnectionState(ConnectionState.DISCONNECTED)
                     }
                 }
 
                 override fun onFailure(webSocket: WebSocket, t: Throwable, response: Response?) {
+                    // Abaikan acara onFailure daripada soket lama yang sengaja diganti
+                    if (myGen != connectionGeneration.get()) return
+                    if (activeWebSocket === webSocket) {
+                        activeWebSocket = null
+                    }
                     if (!userStopped) {
-                        scheduleReconnect(t.message ?: "Connection lost")
+                        scheduleReconnect(t.message ?: "Connection lost", expectedGen = myGen)
                     }
                 }
             })
+
+            if (myGen == connectionGeneration.get() && !userStopped) {
+                activeWebSocket = newWs
+            } else {
+                runCatching { newWs.close(1000, "Cancelled") }
+            }
         }
     }
 
-    private fun scheduleReconnect(errorMsg: String?) {
+    private fun scheduleReconnect(errorMsg: String?, expectedGen: Long) {
+        if (expectedGen != connectionGeneration.get() || userStopped) return
         reconnectJob?.cancel()
         reconnectJob = serviceScope.launch {
+            if (expectedGen != connectionGeneration.get() || userStopped) return@launch
             val cfg = prefs.getConfigSnapshot()
             latestConfig = cfg
             if (userStopped || !cfg.isConfigured || !cfg.autoReconnect) {
@@ -203,8 +285,8 @@ class MintLinkForegroundService : Service() {
             }
             reconnectAttempt++
             delay(delaySec * 1000L)
-            if (!userStopped) {
-                startConnectionCycle()
+            if (!userStopped && expectedGen == connectionGeneration.get()) {
+                startConnectionCycle(forceRestart = true)
             }
         }
     }
@@ -312,9 +394,12 @@ class MintLinkForegroundService : Service() {
     }
 
     private fun closeSocketAndStop() {
+        connectionGeneration.incrementAndGet()
         reconnectJob?.cancel()
-        runCatching { activeWebSocket?.close(1000, "Stopped") }
+        val oldWs = activeWebSocket
         activeWebSocket = null
+        activeEndpointKey = ""
+        runCatching { oldWs?.close(1000, "Stopped") }
         MintLinkRealtimeHub.setConnectionState(ConnectionState.DISCONNECTED)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()

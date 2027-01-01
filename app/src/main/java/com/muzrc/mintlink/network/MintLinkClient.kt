@@ -33,15 +33,31 @@ object MintLinkClient {
     private val JSON_MEDIA_TYPE = "application/json; charset=utf-8".toMediaType()
     private val OCTET_STREAM = "application/octet-stream".toMediaType()
 
-    private fun buildClient(timeoutSec: Int, longTransfer: Boolean = false): OkHttpClient {
+    // Kongsi satu pool sambungan & thread untuk elak kebocoran sumber dan jimat bateri
+    private val sharedBaseClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .retryOnConnectionFailure(true)
+            .build()
+    }
+
+    private fun buildHttpClient(timeoutSec: Int, longTransfer: Boolean = false): OkHttpClient {
         val connectSec = timeoutSec.coerceIn(3, 60).toLong()
         val ioSec = if (longTransfer) 180L else connectSec
-        return OkHttpClient.Builder()
+        return sharedBaseClient.newBuilder()
             .connectTimeout(connectSec, TimeUnit.SECONDS)
             .readTimeout(ioSec, TimeUnit.SECONDS)
             .writeTimeout(ioSec, TimeUnit.SECONDS)
+            .build()
+    }
+
+    private fun buildWebSocketClient(timeoutSec: Int): OkHttpClient {
+        val connectSec = timeoutSec.coerceIn(3, 60).toLong()
+        // readTimeout = 0 wajib untuk WebSocket jangka panjang supaya tidak putus ketika melahu
+        return sharedBaseClient.newBuilder()
+            .connectTimeout(connectSec, TimeUnit.SECONDS)
+            .readTimeout(0L, TimeUnit.MILLISECONDS)
+            .writeTimeout(connectSec, TimeUnit.SECONDS)
             .pingInterval(25, TimeUnit.SECONDS)
-            .retryOnConnectionFailure(true)
             .build()
     }
 
@@ -95,7 +111,7 @@ object MintLinkClient {
                 .get()
                 .build()
 
-            buildClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
                 val latency = (SystemClock.elapsedRealtime() - start).coerceAtLeast(1L)
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
@@ -124,7 +140,7 @@ object MintLinkClient {
                 .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
 
-            buildClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -166,7 +182,7 @@ object MintLinkClient {
                 .post(multipart)
                 .build()
 
-            buildClient(config.timeoutSeconds, longTransfer = true).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds, longTransfer = true).newCall(req).execute().use { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -188,7 +204,7 @@ object MintLinkClient {
                 .get()
                 .build()
 
-            buildClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -208,7 +224,7 @@ object MintLinkClient {
                 .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                 .build()
 
-            buildClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
                 val body = resp.body?.string().orEmpty()
                 if (!resp.isSuccessful) {
                     throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -228,7 +244,7 @@ object MintLinkClient {
                     .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                     .build()
 
-                buildClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
+                buildHttpClient(config.timeoutSeconds).newCall(req).execute().use { resp ->
                     val body = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful) {
                         throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -250,7 +266,7 @@ object MintLinkClient {
                     .post(payload.toRequestBody(JSON_MEDIA_TYPE))
                     .build()
 
-                buildClient(config.timeoutSeconds.coerceAtLeast(15)).newCall(req).execute().use { resp ->
+                buildHttpClient(config.timeoutSeconds.coerceAtLeast(15)).newCall(req).execute().use { resp ->
                     val body = resp.body?.string().orEmpty()
                     if (!resp.isSuccessful) {
                         throw IOException("HTTP ${resp.code}: ${extractError(body)}")
@@ -280,7 +296,7 @@ object MintLinkClient {
                 .get()
                 .build()
 
-            buildClient(config.timeoutSeconds, longTransfer = true).newCall(req).execute().use { resp ->
+            buildHttpClient(config.timeoutSeconds, longTransfer = true).newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) {
                     throw IOException("HTTP ${resp.code}")
                 }
@@ -303,7 +319,7 @@ object MintLinkClient {
     }
 
     fun openWebSocket(config: MintLinkConfig, listener: WebSocketListener): WebSocket {
-        val client = buildClient(config.timeoutSeconds)
+        val client = buildWebSocketClient(config.timeoutSeconds)
         val req = Request.Builder()
             .url(config.baseWsUrl())
             .header(HEADER_TOKEN, config.token)

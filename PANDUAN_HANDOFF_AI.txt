@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa Shizuku 2 - UI Kad Shizuku AMOLED, Kebenaran & Dwibahasa)
+Kemaskini Terakhir: 2027-01-01 (Hotfix WebSocket Stabil - Baiki Gelung Putus-Sambung 2 Saat)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -38,7 +38,7 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │   └── workflows
 │       └── build-apk.yml
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa Shizuku 2]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Hotfix WebSocket]
 ├── README.md
 ├── app
 │   ├── build.gradle.kts
@@ -56,30 +56,30 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
-│           │               ├── MainActivity.kt             [DIUBAH - Fasa Shizuku 2]
+│           │               ├── MainActivity.kt
 │           │               ├── MintLinkApp.kt
 │           │               ├── data
 │           │               │   ├── MintLinkModels.kt
 │           │               │   └── MintLinkPreferences.kt
 │           │               ├── network
 │           │               │   ├── AppUpdateManager.kt
-│           │               │   ├── MintLinkClient.kt
+│           │               │   ├── MintLinkClient.kt       [DIUBAH - Hotfix WebSocket]
 │           │               │   └── MintLinkRealtimeHub.kt
 │           │               ├── service
 │           │               │   ├── InstallResultReceiver.kt
-│           │               │   ├── MintLinkForegroundService.kt
+│           │               │   ├── MintLinkForegroundService.kt [DIUBAH - Hotfix WebSocket]
 │           │               │   └── UpdateDownloadService.kt
 │           │               ├── shizuku
 │           │               │   ├── ShellUserService.kt
 │           │               │   └── ShizukuBridge.kt
 │           │               ├── ui
-│           │               │   ├── MintLinkViewModel.kt    [DIUBAH - Fasa Shizuku 2]
+│           │               │   ├── MintLinkViewModel.kt
 │           │               │   ├── components
 │           │               │   │   └── MintLinkUiKit.kt
 │           │               │   ├── screens
 │           │               │   │   ├── ConnectScreen.kt
 │           │               │   │   ├── ControlScreen.kt
-│           │               │   │   ├── SettingsScreen.kt   [DIUBAH - Fasa Shizuku 2]
+│           │               │   │   ├── SettingsScreen.kt
 │           │               │   │   └── TransferScreen.kt
 │           │               │   └── theme
 │           │               │       ├── Color.kt
@@ -95,10 +95,10 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │               │   ├── ic_launcher.xml
 │               │   └── ic_launcher_round.xml
 │               ├── values
-│               │   ├── strings.xml                         [DIUBAH - Fasa Shizuku 2]
+│               │   ├── strings.xml
 │               │   └── themes.xml
 │               ├── values-ms
-│               │   └── strings.xml                         [DIUBAH - Fasa Shizuku 2]
+│               │   └── strings.xml
 │               └── xml
 │                   └── file_paths.xml
 ├── build.gradle.kts
@@ -117,29 +117,22 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - FASA SHIZUKU 2 (MintLink_Fasa_Shizuku2_UI_Tetapan.zip)]
+[REKOD PERUBAHAN FAIL - HOTFIX WEBSOCKET STABIL (MintLink_Hotfix_WebSocket_Stabil.zip)]
 - DITAMBAH: Tiada.
 - DIPADAM: Tiada.
-- DIUBAH (6 fail):
-  * app/src/main/res/values/strings.xml & app/src/main/res/values-ms/strings.xml:
-    - Tambah 20 kunci dwibahasa (EN/BM sepadan 100%, jumlah 148 kunci) untuk kad Shizuku (status pill, suis Auto-Mula & Kemas Kini Senyap, ruangan Kunci Auth, butang Mula/Henti/Benarkan, dan info bantuan ?).
-  * app/src/main/java/com/muzrc/mintlink/ui/MintLinkViewModel.kt:
-    - Dedahkan StateFlow shizukuStatus, shizukuVersion, shizukuLastLog.
-    - Tambah kawalan penuh Shizuku (refreshShizukuStatus, setShizukuEnabled, setShizukuAutoStart, setShizukuSilentUpdate, saveShizukuAuth, requestShizukuPermission, startShizukuNow, stopShizukuNow) serta auto-detect/auto-run semasa pelancaran.
-  * app/src/main/java/com/muzrc/mintlink/ui/screens/SettingsScreen.kt:
-    - Tambah ShizukuControlCard (AMOLED Dark Tonal Minimalism, progressive disclosure) dengan lencana status live berdenyut, suis induk, suis Auto-Mula & Kemas Kini Senyap, medan Kunci Auth tersembunyi (butang papar/simpan), butang Benarkan (jika perlu), serta butang Mula & Henti Broadcast Intent.
-    - Kemas kini PermissionSummary & kad Kebenaran auto-lipat (3/3 jika Shizuku tiada, 4/4 jika Shizuku dipasang) supaya tidak menghalang auto-lipat apabila Shizuku tidak dipasang.
-    - Kekalkan ManualUpdateCard utuh 100%.
-  * app/src/main/java/com/muzrc/mintlink/MainActivity.kt:
-    - Sambungkan StateFlow & tindakan Shizuku ke SettingsScreen serta segar semula status Shizuku secara automatik pada Lifecycle.Event.ON_RESUME.
+- DIUBAH (3 fail):
+  * app/src/main/java/com/muzrc/mintlink/service/MintLinkForegroundService.kt:
+    - Tambah kawalan generasi soket (AtomicLong connectionGeneration) supaya callback onClosed/onFailure/onOpen daripada soket WebSocket lama yang sengaja ditutup tidak lagi mencetuskan gelung putus-sambung setiap 2 saat.
+    - Tambah semakan activeEndpointKey supaya ACTION_START tidak memutuskan soket aktif jika sudah bersambung ke IP, port dan token yang sama.
+    - Kekalkan penuh ACTION_PAUSE_FOR_UPDATE untuk elak install freeze semasa kemas kini manual.
+  * app/src/main/java/com/muzrc/mintlink/network/MintLinkClient.kt:
+    - Kongsi satu sharedBaseClient OkHttpClient (derivasikan dengan newBuilder()) bagi mengelak kebocoran thread/pool dan menjimatkan bateri.
+    - Asingkan buildWebSocketClient dengan readTimeout = 0 ms dan pingInterval = 25s supaya sambungan WebSocket jangka panjang tidak terputus apabila melahu.
   * PANDUAN_HANDOFF_AI.txt
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- DISAHKAN LENGKAP & DIPERKASA DENGAN SHIZUKU SILENT UPDATE + SANDARAN ANTI-FREEZE:
-  * ManualUpdateCard dalam SettingsScreen.kt kekal utuh dengan semua keadaan (Idle, Checking, UpToDate, Available, Downloading %, Verifying SHA-256, Installing, WaitingUserAction, ReadyToInstall, Success, Error).
-  * Muat turun latar belakang menggunakan UpdateDownloadService (dataSync + PARTIAL_WAKE_LOCK) supaya terus berjalan walaupun skrin dimatikan.
-  * Apabila Shizuku aktif/auto-mula dan suis "Kemas Kini Senyap" dihidupkan, AppUpdateManager memasang APK secara senyap via Shizuku UserService selepas MintLinkForegroundService.pauseForUpdate().
-  * Jika Shizuku tiada/terhenti/gagal, pemasangan automatik jatuh balik ke PackageInstaller.Session + butang "Buka Semula Pemasang" (reopenInstallerFromStuckState via FileProvider) bagi mengelakkan install freeze.
+- DISAHKAN UTUH & SELARAS HUJUNG KE HUJUNG:
+  * ManualUpdateCard (SettingsScreen.kt), UpdateDownloadService.kt (dataSync + PARTIAL_WAKE_LOCK skrin padam), AppUpdateManager.kt (pengesahan SHA-256 + Shizuku silent install + sandaran PackageInstaller.Session + reopenInstallerFromStuckState via FileProvider), serta MintLinkForegroundService.pauseForUpdate() kekal berfungsi penuh tanpa terjejas.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
@@ -147,22 +140,22 @@ REKOD STATUS KERJA (PERATURAN #7)
 [SUDAH DILAKSANAKAN]
 - Fasa 1-6: Projek teras Android AMOLED, 7 komponen UI Kit, dwibahasa EN/BM, rangkaian HTTP/WebSocket/QR, kemas kini manual skrin padam, server Python Linux Mint 27 Xfce, workflow GitHub Actions APK/Linux, dan README.
 - Hotfix Workflow & ControlScreen: Baiki sed versionName, baiki newline ControlScreen.kt, dan kemas kini Gemini 2.5 Flash.
-- Fasa Shizuku 1: Teras Shizuku API 13.1.5, IShellUserService.aidl, ShellUserService, ShizukuBridge (auto-detect, auto-run Broadcast Intent, cooldown 20s), penyimpanan auth tempatan, dan kemas kini manual senyap + fallback (MintLink_Fasa_Shizuku1_Teras_SilentUpdate.zip).
-- Fasa Shizuku 2: Kad kawalan Shizuku AMOLED (progressive disclosure), simpanan Kunci Auth dalam Tetapan, suis Auto-Mula & Kemas Kini Senyap, status kebenaran Shizuku dinamik (3/3 atau 4/4), dan teks dwibahasa EN/BM lengkap (MintLink_Fasa_Shizuku2_UI_Tetapan.zip).
+- Fasa Shizuku 1 & 2: Teras Shizuku API 13.1.5, auto-detect/auto-run Broadcast Intent, kemas kini senyap + fallback, serta kad kawalan Shizuku AMOLED & dwibahasa.
+- Hotfix WebSocket Stabil: Baiki gelung putus-sambung 2 saat pada MintLinkForegroundService.kt dan tetapkan readTimeout=0 serta pool OkHttp dikongsi pada MintLinkClient.kt (MintLink_Hotfix_WebSocket_Stabil.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa_Shizuku2_UI_Tetapan.zip ke ~/MintLink (Termux) atau ~/Projek/MintLink (Linux Mint), commit, pull --rebase, dan push ke main untuk membina APK baharu dengan integrasi Shizuku penuh di GitHub Actions.
+- Ekstrak MintLink_Hotfix_WebSocket_Stabil.zip ke ~/MintLink (Termux) atau ~/Projek/MintLink (Linux Mint), commit, pull --rebase, dan push ke main.
+- Selepas APK baharu siap di GitHub Releases, kemas kini terus melalui butang Kemas Kini Manual dalam MintLink di telefon (sekali menguji kemas kini senyap Shizuku!).
 
 [DALAM PERANCANGAN]
-- Semak binaan GitHub Actions dan muat turun MintLink-vX.X.X-signed.apk pada telefon Realme 9i.
-- Buka Tetapan -> Shizuku dalam MintLink, tampal Kunci Auth dari Intents Shizuku, tekan Simpan/Mula, dan sahkan status berubah ke AKTIF + rekod muncul dalam Connection log Shizuku.
+- Sahkan log papan pemuka Linux Mint kekal "AKTIF (1)" tanpa putus-sambung berulang.
 
 ================================================================================
-ARAHAN PANTAS TERMUX (EKSTRAK FASA SHIZUKU 2 + PULL, REBASE & PUSH)
+ARAHAN PANTAS TERMUX (EKSTRAK HOTFIX WEBSOCKET + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa_Shizuku2_UI_Tetapan.zip -d ~/MintLink && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Hotfix_WebSocket_Stabil.zip -d ~/MintLink && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki gelung putus-sambung WebSocket dan tetapkan readTimeout 0") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMINAL LINUX MINT (JIKA PUSH DARI LAPTOP)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa_Shizuku2_UI_Tetapan.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Hotfix_WebSocket_Stabil.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki gelung putus-sambung WebSocket dan tetapkan readTimeout 0") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

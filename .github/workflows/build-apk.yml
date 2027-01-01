@@ -118,10 +118,10 @@ jobs:
               except Exception as e:
                   print(f"Amaran GitHub AI gagal ({e}), cuba sandaran Gemini API...")
 
-          # Cubaan 2: Sandaran Gemini API jika GEMINI_API_KEY ditetapkan
+          # Cubaan 2: Sandaran Gemini API (gemini-2.5-flash) jika GEMINI_API_KEY ditetapkan
           if not ai_summary and gemini_key:
               try:
-                  url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={gemini_key}"
+                  url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key={gemini_key}"
                   payload = json.dumps({
                       "contents": [{"parts": [{"text": prompt}]}],
                       "generationConfig": {"temperature": 0.4}

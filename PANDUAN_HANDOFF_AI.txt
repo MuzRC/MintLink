@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Hotfix Workflow - Baiki Tanda Petik sed versionName)
+Kemaskini Terakhir: 2027-01-01 (Hotfix ControlScreen.kt + Model Sandaran Gemini 2.5 Flash)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -35,9 +35,9 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 .
 ├── .github
 │   └── workflows
-│       └── build-apk.yml                                   [DIUBAH - Hotfix sed]
+│       └── build-apk.yml                                   [DIUBAH - Hotfix Gemini 2.5 Flash]
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Hotfix sed]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Hotfix ControlScreen]
 ├── README.md
 ├── app
 │   ├── build.gradle.kts
@@ -68,7 +68,7 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 │           │               │   │   └── MintLinkUiKit.kt
 │           │               │   ├── screens
 │           │               │   │   ├── ConnectScreen.kt
-│           │               │   │   ├── ControlScreen.kt
+│           │               │   │   ├── ControlScreen.kt    [DIUBAH - Hotfix Literal Newline]
 │           │               │   │   ├── SettingsScreen.kt
 │           │               │   │   └── TransferScreen.kt
 │           │               │   └── theme
@@ -107,13 +107,15 @@ STRUKTUR FAIL PROJEK LENGKAP (REKOD PERUBAHAN PERATURAN #9)
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - HOTFIX WORKFLOW (MintLink_Hotfix_Workflow_Sed.zip)]
+[REKOD PERUBAHAN FAIL - HOTFIX CONTROLSCREEN & AI MODEL (MintLink_Hotfix_ControlScreen_AIModel.zip)]
 - DITAMBAH: Tiada.
 - DIPADAM: Tiada.
-- DIUBAH (2 fail):
+- DIUBAH (3 fail):
+  * app/src/main/java/com/muzrc/mintlink/ui/screens/ControlScreen.kt:
+    - Baiki ralat sintaks kompilasi Kotlin pada baris 351-353 (aksara baris baharu mentah di dalam string literal append) dengan menukarnya kepada append('\n') yang sah.
+    - Disahkan tiada lagi string literal yang terputus baris di seluruh fail.
   * .github/workflows/build-apk.yml:
-    - Baiki escape tanda petik berganda (\") pada arahan sed versionName di Langkah 4 (Kemas Kini Versi dalam Gradle) yang sebelum ini menyebabkan ralat Bash "unexpected EOF while looking for matching '"'" (exit code 2).
-    - Semua blok shell (run: |) telah disahkan lulus semakan sintaks bash -n dan kedua-dua blok Python heredoc lulus ast.parse.
+    - Kemas kini model sandaran Gemini API pada Langkah 2 daripada gemini-2.0-flash (HTTP 404) kepada gemini-2.5-flash untuk penjanaan release notes Bahasa Melayu yang lancar.
   * PANDUAN_HANDOFF_AI.txt (rekod hotfix, status kerja, dan arahan push).
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
@@ -132,20 +134,21 @@ REKOD STATUS KERJA (PERATURAN #7)
 - Fasa 5: Server Python ringan Linux Mint 27 Xfce, papan pemuka QR AMOLED tempatan, pemasang install.sh, pintasan menu Xfce & ikon SVG (MintLink_Fasa5_LinuxMint_Server.zip).
 - Fasa 6: GitHub Actions (.github/workflows/build-apk.yml), README.md, dan pembaikan pemasang Python 3.14 / talian perlahan (MintLink_Fasa6_Workflow_Docs_FixInstall.zip).
 - Hotfix Workflow: Baiki tanda petik sed versionName dalam .github/workflows/build-apk.yml (MintLink_Hotfix_Workflow_Sed.zip).
+- Hotfix ControlScreen & AI Model: Baiki ralat kompilasi baris baharu dalam ControlScreen.kt dan kemas kini model sandaran Gemini 2.5 Flash dalam build-apk.yml (MintLink_Hotfix_ControlScreen_AIModel.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Hotfix_Workflow_Sed.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main untuk membina APK Release pertama di GitHub Actions.
+- Ekstrak MintLink_Hotfix_ControlScreen_AIModel.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main untuk membina APK Release pertama di GitHub Actions.
 
 [DALAM PERANCANGAN]
-- Sahkan binaan GitHub Actions berjaya menghasilkan MintLink-vX.X.X-signed.apk dan MintLink-Linux-vX.X.X.tar.gz.
-- Pasang APK di telefon Realme 9i dan uji sambungan pair QR dengan Linux Mint 27 Xfce.
+- Sahkan binaan GitHub Actions lulus 100% dan menghasilkan MintLink-vX.X.X-signed.apk serta MintLink-Linux-vX.X.X.tar.gz di GitHub Releases.
+- Pasang APK di telefon Realme 9i dan uji sambungan pair QR dengan server Linux Mint 27 Xfce.
 
 ================================================================================
 ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK HOTFIX + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Hotfix_Workflow_Sed.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki tanda petik sed versionName dalam workflow build-apk.yml") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Hotfix_ControlScreen_AIModel.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki ralat sintaks baris baharu ControlScreen dan kemas kini model AI release notes") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMUX (JIKA PUSH DARI TELEFON)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Hotfix_Workflow_Sed.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki tanda petik sed versionName dalam workflow build-apk.yml") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Hotfix_ControlScreen_AIModel.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Hotfix: Baiki ralat sintaks baris baharu ControlScreen dan kemas kini model AI release notes") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

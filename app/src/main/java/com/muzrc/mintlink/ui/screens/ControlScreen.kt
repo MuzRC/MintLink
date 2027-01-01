@@ -348,8 +348,7 @@ fun ControlScreen(
                     val combinedOutput = buildString {
                         if (lastCommandResult.stdout.isNotBlank()) append(lastCommandResult.stdout.trim())
                         if (lastCommandResult.stderr.isNotBlank()) {
-                            if (isNotEmpty()) append("
-")
+                            if (isNotEmpty()) append('\n')
                             append(lastCommandResult.stderr.trim())
                         }
                         if (isEmpty()) append("(exit ${lastCommandResult.exitCode})")

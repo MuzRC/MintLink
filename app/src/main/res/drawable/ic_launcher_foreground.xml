@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Cincin luar halus dalam zon selamat (radius 26dp) -->
+    <path
+        android:pathData="M54,54m-26,0a26,26 0,1 1,52 0a26,26 0,1 1,-52 0"
+        android:fillColor="#00000000"
+        android:strokeColor="#4000E5FF"
+        android:strokeWidth="1.4" />
+
+    <!-- Lengkok isyarat wayarles atas -->
+    <path
+        android:pathData="M43,39 C49,34 59,34 65,39"
+        android:fillColor="#00000000"
+        android:strokeColor="#CC00E5FF"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+
+    <!-- Lengkok isyarat wayarles bawah -->
+    <path
+        android:pathData="M43,69 C49,74 59,74 65,69"
+        android:fillColor="#00000000"
+        android:strokeColor="#CC00E676"
+        android:strokeWidth="2.2"
+        android:strokeLineCap="round" />
+
+    <!-- Jambatan pautan utama (kapsul saling berkait Cyan -> Neon Green) -->
+    <path
+        android:pathData="M41,47 L51,47 C54.5,47 57,49.8 57,54 C57,58.2 54.5,61 51,61 L41,61 C37.2,61 34,57.9 34,54 C34,50.1 37.2,47 41,47 Z"
+        android:fillColor="#00000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="34"
+                android:startY="54"
+                android:endX="57"
+                android:endY="54">
+                <item android:offset="0.0" android:color="#FF00E5FF" />
+                <item android:offset="1.0" android:color="#FF00E676" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <path
+        android:pathData="M57,47 L67,47 C70.8,47 74,50.1 74,54 C74,57.9 70.8,61 67,61 L57,61 C53.5,61 51,58.2 51,54 C51,49.8 53.5,47 57,47 Z"
+        android:fillColor="#00000000"
+        android:strokeWidth="3.2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round">
+        <aapt:attr name="android:strokeColor">
+            <gradient
+                android:type="linear"
+                android:startX="51"
+                android:startY="54"
+                android:endX="74"
+                android:endY="54">
+                <item android:offset="0.0" android:color="#FF00E5FF" />
+                <item android:offset="1.0" android:color="#FF00E676" />
+            </gradient>
+        </aapt:attr>
+    </path>
+
+    <!-- Titik nod aktif kiri (Telefon - Cyan) -->
+    <path
+        android:pathData="M41.5,54m-2.6,0a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0"
+        android:fillColor="#FF00E5FF" />
+
+    <!-- Titik nod aktif kanan (Linux Mint - Neon Green) -->
+    <path
+        android:pathData="M66.5,54m-2.6,0a2.6,2.6 0,1 1,5.2 0a2.6,2.6 0,1 1,-5.2 0"
+        android:fillColor="#FF00E676" />
+</vector>

@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa 1 - Asas Projek, Konfigurasi Gradle & Tema AMOLED)
+Kemaskini Terakhir: 2027-01-01 (Fasa 2 - Komponen UI Wajib, Teks Dwibahasa & Ikon AMOLED)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -20,6 +20,7 @@ Arahan ini dilarang dipadam.
 SPESIFIKASI PROJEK & GAYA UI
 ================================================================================
 - Repositori: MuzRC/MintLink
+- Lokasi Kerja Tempatan (Linux Mint): ~/Projek/MintLink
 - Aplikasi Android: Kotlin + Jetpack Compose (Android 8.0+ / minSdk 26, compileSdk 35, JDK 17, Gradle 8.13)
 - Sasaran Laptop: Acer Aspire E5-521 (Linux Mint 27 Xfce 4.20.1, Python 3 ringan)
 - Sistem Reka Bentuk Wajib: AMOLED Dark Tonal Minimalism
@@ -32,77 +33,93 @@ SPESIFIKASI PROJEK & GAYA UI
 STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 ================================================================================
 .
-├── .gitignore                                              [DITAMBAH - Fasa 1]
-├── PANDUAN_HANDOFF_AI.txt                                  [DITAMBAH - Fasa 1]
+├── .gitignore
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 2]
 ├── app
-│   ├── build.gradle.kts                                    [DITAMBAH - Fasa 1]
-│   ├── proguard-rules.pro                                  [DITAMBAH - Fasa 1]
+│   ├── build.gradle.kts
+│   ├── proguard-rules.pro
 │   └── src
 │       └── main
-│           ├── AndroidManifest.xml                         [DITAMBAH - Fasa 1]
+│           ├── AndroidManifest.xml
 │           ├── java
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
-│           │               └── ui
-│           │                   └── theme
-│           │                       ├── Color.kt            [DITAMBAH - Fasa 1]
-│           │                       └── Theme.kt            [DITAMBAH - Fasa 1]
+│           │               ├── ui
+│           │               │   ├── components
+│           │               │   │   └── MintLinkUiKit.kt    [DITAMBAH - Fasa 2]
+│           │               │   └── theme
+│           │               │       ├── Color.kt
+│           │               │       └── Theme.kt
+│           │               └── util
+│           │                   └── LocaleManager.kt        [DITAMBAH - Fasa 2]
 │           └── res
+│               ├── drawable
+│               │   ├── ic_launcher_background.xml          [DITAMBAH - Fasa 2]
+│               │   ├── ic_launcher_foreground.xml          [DITAMBAH - Fasa 2]
+│               │   └── ic_launcher_monochrome.xml          [DITAMBAH - Fasa 2]
+│               ├── mipmap-anydpi-v26
+│               │   ├── ic_launcher.xml                     [DITAMBAH - Fasa 2]
+│               │   └── ic_launcher_round.xml               [DITAMBAH - Fasa 2]
 │               ├── values
-│               │   └── themes.xml                          [DITAMBAH - Fasa 1]
+│               │   ├── strings.xml                         [DITAMBAH - Fasa 2]
+│               │   └── themes.xml
+│               ├── values-ms
+│               │   └── strings.xml                         [DITAMBAH - Fasa 2]
 │               └── xml
-│                   └── file_paths.xml                      [DITAMBAH - Fasa 1]
-├── build.gradle.kts                                        [DITAMBAH - Fasa 1]
+│                   └── file_paths.xml
+├── build.gradle.kts
 ├── gradle
 │   └── wrapper
-│       └── gradle-wrapper.properties                       [DITAMBAH - Fasa 1]
-├── gradle.properties                                       [DITAMBAH - Fasa 1]
-├── settings.gradle.kts                                     [DITAMBAH - Fasa 1]
-└── version.json                                            [DITAMBAH - Fasa 1]
+│       └── gradle-wrapper.properties
+├── gradle.properties
+├── settings.gradle.kts
+└── version.json
 
-[REKOD PERUBAHAN FAIL - FASA 1 (MintLink_Fasa1_Asas_TemaAMOLED.zip)]
-- DITAMBAH (14 fail):
-  * .gitignore
-  * settings.gradle.kts
-  * build.gradle.kts
-  * gradle.properties
-  * gradle/wrapper/gradle-wrapper.properties (Gradle 8.13)
-  * version.json
-  * app/build.gradle.kts (AGP 8.9.1, Kotlin 2.1.10, Compose BOM 2025.02.00, OkHttp 4.12.0, DataStore, ZXing QR)
-  * app/proguard-rules.pro
-  * app/src/main/AndroidManifest.xml (kebenaran rangkaian LAN, usesCleartextTraffic, ForegroundService, UpdateDownloadService, InstallResultReceiver, FileProvider, kamera QR)
-  * app/src/main/res/xml/file_paths.xml
-  * app/src/main/res/values/themes.xml (latar True Black #000000 elak silau putih)
-  * app/src/main/java/com/muzrc/mintlink/ui/theme/Color.kt (token & formula gradasi AMOLED Dark Tonal)
-  * app/src/main/java/com/muzrc/mintlink/ui/theme/Theme.kt (Material3 DarkColorScheme & tipografi)
+[REKOD PERUBAHAN FAIL - FASA 2 (MintLink_Fasa2_UIKit_Strings_Ikon.zip)]
+- DITAMBAH (9 fail):
+  * app/src/main/java/com/muzrc/mintlink/ui/components/MintLinkUiKit.kt
+    - 7 komponen wajib: TonalDarkCard, StatusPillBadge (titik denyut live), SegmentedPillRow,
+      GradientActionButton (label 1 baris), MinimalSwitchRow, CompactStepperRow, InfoHelpIconButton (? terapung).
+    - Komponen sokongan: TonalOutlineButton, CollapsibleTonalCard (auto-lipat progressive disclosure), TonalDivider.
+  * app/src/main/java/com/muzrc/mintlink/util/LocaleManager.kt (tukar bahasa EN/BM/Auto masa nyata via AppCompatDelegate)
+  * app/src/main/res/values/strings.xml (sumber teks lengkap Bahasa Inggeris termasuk seksyen kemas kini manual)
+  * app/src/main/res/values-ms/strings.xml (sumber teks lengkap Bahasa Melayu termasuk seksyen kemas kini manual)
+  * app/src/main/res/drawable/ic_launcher_background.xml (gradasi AMOLED Dark Tonal + cahaya radial Cyan)
+  * app/src/main/res/drawable/ic_launcher_foreground.xml (ikon jambatan wayarles Cyan -> Neon Green dalam zon selamat)
+  * app/src/main/res/drawable/ic_launcher_monochrome.xml (ikon monokrom untuk Themed Icons)
+  * app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+  * app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml
+- DIUBAH (1 fail):
   * PANDUAN_HANDOFF_AI.txt
-- DIUBAH: Tiada.
 - DIPADAM: Tiada.
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- Fasa 1 telah menyediakan asas kebenaran & deklarasi manifest bagi ciri kemas kini manual dalam aplikasi:
-  * WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, REQUEST_INSTALL_PACKAGES
-  * UpdateDownloadService, InstallResultReceiver, dan FileProvider (cache/updates/)
-- Implementasi penuh logik muat turun skrin padam & auto-pasang tanpa install freeze dijadualkan pada Fasa 3 dan dihubungkan ke SettingsScreen pada Fasa 4.
+- Fasa 2 telah menambah sumber teks dwibahasa penuh untuk status kemas kini manual (Semak, Muat Turun %, Pengesahan SHA-256, Membuka Pemasang, Buka Semula Pemasang / elak install freeze, dan notifikasi muat turun skrin padam).
+- Implementasi penuh logik muat turun skrin padam (UpdateDownloadService + PARTIAL_WAKE_LOCK) & auto-pasang selamat (PackageInstaller + InstallResultReceiver) dijadualkan pada Fasa 3 dan disambungkan ke SettingsScreen pada Fasa 4.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
 ================================================================================
 [SUDAH DILAKSANAKAN]
 - Fasa 1: Asas projek Android, konfigurasi Gradle 8.13, AndroidManifest, version.json, palet & tema AMOLED Dark Tonal Minimalism, serta PANDUAN_HANDOFF_AI.txt (MintLink_Fasa1_Asas_TemaAMOLED.zip).
+- Fasa 2: 7 Komponen UI Wajib (MintLinkUiKit.kt), LocaleManager, teks dwibahasa (EN/BM), dan ikon adaptif AMOLED (MintLink_Fasa2_UIKit_Strings_Ikon.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa1_Asas_TemaAMOLED.zip ke repo tempatan MintLink, commit, pull --rebase, dan push ke main.
+- Ekstrak MintLink_Fasa2_UIKit_Strings_Ikon.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main.
 
 [DALAM PERANCANGAN]
-- Fasa 2: 7 Komponen UI Wajib (MintLinkUiKit.kt), sumber teks dwibahasa (EN/BM), dan ikon adaptif AMOLED.
-- Fasa 3: Lapisan rangkaian (HTTP Multipart + WebSocket + QR Token Auth), ForegroundService, dan sistem kemas kini manual (UpdateDownloadService + InstallResultReceiver).
-- Fasa 4: ViewModel, MainActivity, dan 4 skrin utama (Sambungan, Fail & Teks, Kawalan, Tetapan).
-- Fasa 5: Server Python ringan untuk Linux Mint 27 Xfce (linux-server/mintlink_server.py, install.sh, mintlink.desktop).
+- Fasa 3: Lapisan data & rangkaian (Preferences, HTTP Multipart + WebSocket + QR Token Auth), MintLinkForegroundService, dan sistem kemas kini manual (AppUpdateManager, UpdateDownloadService, InstallResultReceiver).
+- Fasa 4: MintLinkApp, MintLinkViewModel, MainActivity, dan 4 skrin utama (Sambung, Hantar, Kawalan, Tetapan).
+- Fasa 5: Server Python ringan untuk Linux Mint 27 Xfce (linux-server/mintlink_server.py, requirements.txt, install.sh, mintlink.desktop).
 - Fasa 6: GitHub Actions (.github/workflows/build-apk.yml) untuk bina APK release bertandatangan + pakej Linux Mint + README.md.
 
 ================================================================================
-ARAHAN PANTAS TERMUX (EKSTRAK FASA 1 + PULL, REBASE & PUSH TANPA ERROR)
+ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 2 + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa1_Asas_TemaAMOLED.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 1: Asas projek MintLink, konfigurasi Gradle dan tema AMOLED Dark Tonal") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa2_UIKit_Strings_Ikon.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 2: Komponen UI AMOLED, teks dwibahasa EN/BM dan ikon adaptif") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+
+================================================================================
+ARAHAN PANTAS TERMUX (JIKA PUSH DARI TELEFON)
+================================================================================
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa2_UIKit_Strings_Ikon.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 2: Komponen UI AMOLED, teks dwibahasa EN/BM dan ikon adaptif") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

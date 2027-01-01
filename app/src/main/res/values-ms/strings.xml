@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MintLink</string>
+    <string name="app_tagline">Jambatan Wayarles Linux Mint</string>
+
+    <!-- Navigasi Bawah (maxLines=1, ringkas) -->
+    <string name="nav_connect">Sambung</string>
+    <string name="nav_transfer">Hantar</string>
+    <string name="nav_control">Kawalan</string>
+    <string name="nav_settings">Tetapan</string>
+
+    <!-- Tindakan & Label Umum -->
+    <string name="action_close">Tutup</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_connect">Sambung</string>
+    <string name="action_disconnect">Putus</string>
+    <string name="action_scan_qr">Imbas QR</string>
+    <string name="action_send">Hantar</string>
+    <string name="action_copy">Salin</string>
+    <string name="action_clear">Padam</string>
+    <string name="action_retry">Cuba Lagi</string>
+    <string name="action_open">Buka</string>
+    <string name="action_check">Semak</string>
+    <string name="action_download">Muat Turun</string>
+    <string name="action_install">Pasang</string>
+    <string name="action_run">Jalan</string>
+    <string name="action_sync_now">Segerak</string>
+    <string name="action_pull">Tarik</string>
+    <string name="action_push">Tolak</string>
+    <string name="cd_help_info">Maklumat</string>
+    <string name="cd_history">Arkib</string>
+
+    <!-- Lencana Status (1-2 perkataan) -->
+    <string name="status_live">AKTIF</string>
+    <string name="status_ready">SEDIA</string>
+    <string name="status_offline">PUTUS</string>
+    <string name="status_connecting">SEGERAK</string>
+    <string name="status_error">RALAT</string>
+    <string name="status_done">SELESAI</string>
+    <string name="status_pending">TERTUNDA</string>
+
+    <!-- Skrin Sambung -->
+    <string name="connect_title">Pautan Linux Mint</string>
+    <string name="connect_host_label">Alamat IP Laptop</string>
+    <string name="connect_host_hint">192.168.1.10</string>
+    <string name="connect_port_label">Port</string>
+    <string name="connect_token_label">Token Keselamatan</string>
+    <string name="connect_token_hint">Masukkan PIN atau imbas QR</string>
+    <string name="connect_manual_config">Tetapan Manual</string>
+    <string name="connect_latency_fmt">%1$d ms</string>
+    <string name="connect_today_title">Aktiviti Hari Ini</string>
+    <string name="connect_today_empty">Tiada pindahan wayarles hari ini</string>
+    <string name="connect_history_title">Arkib Aktiviti</string>
+    <string name="connect_server_info">Hos: %1$s</string>
+    <string name="connect_qr_prompt">Halakan kamera pada kod QR MintLink di Linux Mint</string>
+    <string name="connect_qr_invalid">Kod QR MintLink tidak sah</string>
+    <string name="connect_help_lan_title">Sambungan Wi-Fi Tempatan</string>
+    <string name="connect_help_lan_body">MintLink berhubung terus melalui Wi-Fi rumah atau hotspot telefon tanpa guna data internet. Pastikan telefon dan laptop Linux Mint berada dalam rangkaian yang sama.</string>
+    <string name="connect_help_token_title">Token Keselamatan (PIN)</string>
+    <string name="connect_help_token_body">Setiap pindahan dan arahan dilindungi token rahsia yang tertera di terminal atau kod QR Linux Mint supaya peranti lain dalam Wi-Fi tidak boleh menceroboh.</string>
+
+    <!-- Skrin Hantar -->
+    <string name="transfer_title">Fail &amp; Nota</string>
+    <string name="transfer_filter_all">Semua</string>
+    <string name="transfer_filter_files">Fail</string>
+    <string name="transfer_filter_text">Teks</string>
+    <string name="transfer_send_file">Hantar Fail</string>
+    <string name="transfer_note_hint">Taip teks atau pautan untuk dihantar ke Linux Mint…</string>
+    <string name="transfer_uploading">Menghantar…</string>
+    <string name="transfer_empty">Tiada rekod dalam kategori ini</string>
+    <string name="transfer_dir_sent">Dihantar</string>
+    <string name="transfer_dir_received">Diterima</string>
+    <string name="transfer_copied">Disalin ke papan keratan</string>
+    <string name="transfer_saved_fmt">Disimpan: %1$s</string>
+
+    <!-- Skrin Kawalan -->
+    <string name="control_title">Kawalan Jauh</string>
+    <string name="control_clipboard_title">Sync Papan Keratan</string>
+    <string name="control_clipboard_sub">Segerak dua hala masa nyata (WebSocket)</string>
+    <string name="control_clipboard_auto_push">Auto-hantar salinan telefon</string>
+    <string name="control_clipboard_auto_pull">Auto-terima salinan laptop</string>
+    <string name="control_clipboard_last">Terkini: %1$s</string>
+    <string name="control_clipboard_empty">Tiada teks papan keratan disegerak lagi</string>
+    <string name="control_help_ws_title">WebSocket Masa Nyata</string>
+    <string name="control_help_ws_body">Membuka saluran ringan dua hala dengan laptop Linux Mint supaya teks yang disalin dan status peranti sampai serta-merta tanpa membazir bateri.</string>
+    <string name="control_quick_actions">Tindakan Pantas Laptop</string>
+    <string name="control_act_lock">Kunci</string>
+    <string name="control_act_suspend">Tidur</string>
+    <string name="control_act_vol_up">Vol +</string>
+    <string name="control_act_vol_down">Vol -</string>
+    <string name="control_act_mute">Senyap</string>
+    <string name="control_act_media">Main/Jeda</string>
+    <string name="control_terminal_title">Arahan Linux / ADB</string>
+    <string name="control_terminal_hint">cth. uptime, adb devices, df -h</string>
+    <string name="control_terminal_output">Output Arahan</string>
+    <string name="control_preset_sys">Info Sistem</string>
+    <string name="control_preset_adb">Senarai ADB</string>
+    <string name="control_preset_ip">IP Lokal</string>
+    <string name="control_preset_temp">Suhu CPU</string>
+    <string name="control_help_cmd_title">Terminal &amp; ADB Jauh</string>
+    <string name="control_help_cmd_body">Menjalankan arahan pantas atau arahan shell khas di laptop Linux Mint anda dan memaparkan keputusannya terus pada skrin telefon.</string>
+
+    <!-- Skrin Tetapan -->
+    <string name="settings_title">Tetapan</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_lang_system">Auto</string>
+    <string name="settings_lang_en">English</string>
+    <string name="settings_lang_ms">Melayu</string>
+    <string name="settings_connection_group">Sambungan</string>
+    <string name="settings_auto_reconnect">Auto Sambung</string>
+    <string name="settings_auto_reconnect_sub">Sambung semula bila aplikasi dibuka</string>
+    <string name="settings_bg_service">Segerak Latar Belakang</string>
+    <string name="settings_bg_service_sub">Kekalkan saluran papan keratan aktif</string>
+    <string name="settings_timeout">Had Masa</string>
+    <string name="settings_timeout_val">%1$d s</string>
+    <string name="settings_permissions">Kebenaran</string>
+    <string name="settings_perm_notif">Notifikasi</string>
+    <string name="settings_perm_camera">Kamera (QR)</string>
+    <string name="settings_perm_install">Pasang APK</string>
+    <string name="settings_perm_grant">Benar</string>
+    <string name="settings_perm_ok">OK</string>
+
+    <!-- Seksyen Kemas Kini Manual (Peraturan #8) -->
+    <string name="update_section_title">Kemas Kini Aplikasi</string>
+    <string name="update_current_ver">Dipasang: v%1$s</string>
+    <string name="update_latest_ver">Terkini: v%1$s</string>
+    <string name="update_up_to_date">Sudah terkini</string>
+    <string name="update_available">Kemas kini tersedia</string>
+    <string name="update_checking">Menyemak GitHub…</string>
+    <string name="update_downloading">Memuat turun %1$d%%</string>
+    <string name="update_verifying">Mengesahkan SHA-256…</string>
+    <string name="update_installing">Membuka pemasang…</string>
+    <string name="update_screen_off_note">Muat turun diteruskan walau skrin dimatikan</string>
+    <string name="update_reopen_installer">Buka Semula Pemasang</string>
+    <string name="update_check_failed">Semakan kemas kini gagal</string>
+    <string name="update_download_failed">Muat turun gagal</string>
+    <string name="update_sha_mismatch">Pengesahan integriti fail gagal</string>
+    <string name="update_help_title">Kemas Kini Manual Dalam Aplikasi</string>
+    <string name="update_help_body">Menyemak version.json daripada GitHub Releases, memuat turun melalui servis latar belakang dengan wake-lock supaya tidak terhenti apabila skrin padam, mengesahkan SHA-256, dan membuka pemasang APK dengan selamat.</string>
+
+    <!-- Notifikasi Servis -->
+    <string name="notif_channel_sync">Sambungan Langsung MintLink</string>
+    <string name="notif_channel_update">Kemas Kini Aplikasi MintLink</string>
+    <string name="notif_sync_connected">Bersambung ke Linux Mint (%1$s)</string>
+    <string name="notif_sync_disconnected">Menunggu laptop Linux Mint…</string>
+    <string name="notif_update_downloading">Memuat turun MintLink v%1$s (%2$d%%)</string>
+    <string name="notif_update_ready">MintLink v%1$s sedia dipasang</string>
+</resources>

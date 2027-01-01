@@ -1,0 +1,32 @@
+# Gradle & Android build artifacts
+.gradle/
+build/
+app/build/
+captures/
+.externalNativeBuild/
+.cxx/
+local.properties
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.keystore
+*.jks
+
+# IDE
+.idea/
+*.iml
+.DS_Store
+
+# Python (Linux Mint server)
+__pycache__/
+*.py[cod]
+linux-server/.venv/
+linux-server/venv/
+linux-server/received_files/
+linux-server/config.json
+
+# Release temporary files
+clean_notes.txt
+release_notes.md

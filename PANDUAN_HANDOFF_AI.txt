@@ -1,0 +1,108 @@
+================================================================================
+PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
+Kemaskini Terakhir: 2027-01-01 (Fasa 1 - Asas Projek, Konfigurasi Gradle & Tema AMOLED)
+================================================================================
+
+[PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
+1. Jana kod penuh untuk fail yang perlu diperbaiki dan simpan ke dalam folder ZIP sekali dengan laluan fail yang tepat.
+2. Hanya beri pautan muat turun ZIP dalam chat dan jangan tunjuk kod dalam chat. Fail handoff teks juga perlu dikemaskini setiap kali fail ZIP dijana.
+3. Jangan jana kod tanpa arahan daripada pengguna.
+4. Bagi arahan Termux git pull, rebase, dan git push supaya tiada ralat semasa push fail melalui Termux.
+5. Sentiasa semak fail yang diperlukan dan minta pengguna berikan fail jika tiada dengan memberikan arahan Termux untuk menyalin fail ke folder berasingan di dalam folder Download telefon (contohnya /sdcard/Download/MintLink_semakan1/, format nama fail: MintLink_xxx.txt).
+6. Jika kerja jana fail terlalu panjang, sentiasa guna cara jana berfasa dan maklumkan kepada pengguna. Semasa kerja berfasa, jangan jana semula fail dari fasa sebelumnya kecuali jika ada fail perlu diubah.
+7. Sentiasa rekod senarai kerja yang sudah dilaksanakan, yang sedang dilaksanakan, dan yang dalam perancangan untuk dilaksanakan.
+8. Semak jika aplikasi mempunyai butang kemas kini manual (manual update) dalam aplikasi yang memuat turun kemas kini terus-menerus walaupun skrin dimatikan (screen off), memasang kemas kini secara automatik selepas muat turun selesai, dan mengelakkan aplikasi membeku (install freeze).
+9. Rekod struktur fail yang dijana, diubah, dipadam, atau ditambah.
+
+Arahan ini dilarang dipadam.
+
+================================================================================
+SPESIFIKASI PROJEK & GAYA UI
+================================================================================
+- Repositori: MuzRC/MintLink
+- Aplikasi Android: Kotlin + Jetpack Compose (Android 8.0+ / minSdk 26, compileSdk 35, JDK 17, Gradle 8.13)
+- Sasaran Laptop: Acer Aspire E5-521 (Linux Mint 27 Xfce 4.20.1, Python 3 ringan)
+- Sistem Reka Bentuk Wajib: AMOLED Dark Tonal Minimalism
+  * Background: #000000 | Surface: #0D1117 | SurfaceVariant: #161B22 | Outline: #262C36
+  * AccentPrimary: #00E5FF | Success: #00E676 | Warning: #FFAB00 | Danger: #FF5252
+  * TextPrimary: #F0F6FC | TextSecondary: #8B949E
+  * Prinsip: Progressive disclosure (auto-lipat), 7 komponen UI Kit wajib, dwibahasa (EN/BM), label pendek maxLines=1.
+
+================================================================================
+STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
+================================================================================
+.
+├── .gitignore                                              [DITAMBAH - Fasa 1]
+├── PANDUAN_HANDOFF_AI.txt                                  [DITAMBAH - Fasa 1]
+├── app
+│   ├── build.gradle.kts                                    [DITAMBAH - Fasa 1]
+│   ├── proguard-rules.pro                                  [DITAMBAH - Fasa 1]
+│   └── src
+│       └── main
+│           ├── AndroidManifest.xml                         [DITAMBAH - Fasa 1]
+│           ├── java
+│           │   └── com
+│           │       └── muzrc
+│           │           └── mintlink
+│           │               └── ui
+│           │                   └── theme
+│           │                       ├── Color.kt            [DITAMBAH - Fasa 1]
+│           │                       └── Theme.kt            [DITAMBAH - Fasa 1]
+│           └── res
+│               ├── values
+│               │   └── themes.xml                          [DITAMBAH - Fasa 1]
+│               └── xml
+│                   └── file_paths.xml                      [DITAMBAH - Fasa 1]
+├── build.gradle.kts                                        [DITAMBAH - Fasa 1]
+├── gradle
+│   └── wrapper
+│       └── gradle-wrapper.properties                       [DITAMBAH - Fasa 1]
+├── gradle.properties                                       [DITAMBAH - Fasa 1]
+├── settings.gradle.kts                                     [DITAMBAH - Fasa 1]
+└── version.json                                            [DITAMBAH - Fasa 1]
+
+[REKOD PERUBAHAN FAIL - FASA 1 (MintLink_Fasa1_Asas_TemaAMOLED.zip)]
+- DITAMBAH (14 fail):
+  * .gitignore
+  * settings.gradle.kts
+  * build.gradle.kts
+  * gradle.properties
+  * gradle/wrapper/gradle-wrapper.properties (Gradle 8.13)
+  * version.json
+  * app/build.gradle.kts (AGP 8.9.1, Kotlin 2.1.10, Compose BOM 2025.02.00, OkHttp 4.12.0, DataStore, ZXing QR)
+  * app/proguard-rules.pro
+  * app/src/main/AndroidManifest.xml (kebenaran rangkaian LAN, usesCleartextTraffic, ForegroundService, UpdateDownloadService, InstallResultReceiver, FileProvider, kamera QR)
+  * app/src/main/res/xml/file_paths.xml
+  * app/src/main/res/values/themes.xml (latar True Black #000000 elak silau putih)
+  * app/src/main/java/com/muzrc/mintlink/ui/theme/Color.kt (token & formula gradasi AMOLED Dark Tonal)
+  * app/src/main/java/com/muzrc/mintlink/ui/theme/Theme.kt (Material3 DarkColorScheme & tipografi)
+  * PANDUAN_HANDOFF_AI.txt
+- DIUBAH: Tiada.
+- DIPADAM: Tiada.
+
+[NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
+- Fasa 1 telah menyediakan asas kebenaran & deklarasi manifest bagi ciri kemas kini manual dalam aplikasi:
+  * WAKE_LOCK, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, REQUEST_INSTALL_PACKAGES
+  * UpdateDownloadService, InstallResultReceiver, dan FileProvider (cache/updates/)
+- Implementasi penuh logik muat turun skrin padam & auto-pasang tanpa install freeze dijadualkan pada Fasa 3 dan dihubungkan ke SettingsScreen pada Fasa 4.
+
+================================================================================
+REKOD STATUS KERJA (PERATURAN #7)
+================================================================================
+[SUDAH DILAKSANAKAN]
+- Fasa 1: Asas projek Android, konfigurasi Gradle 8.13, AndroidManifest, version.json, palet & tema AMOLED Dark Tonal Minimalism, serta PANDUAN_HANDOFF_AI.txt (MintLink_Fasa1_Asas_TemaAMOLED.zip).
+
+[SEDANG DILAKSANAKAN]
+- Ekstrak MintLink_Fasa1_Asas_TemaAMOLED.zip ke repo tempatan MintLink, commit, pull --rebase, dan push ke main.
+
+[DALAM PERANCANGAN]
+- Fasa 2: 7 Komponen UI Wajib (MintLinkUiKit.kt), sumber teks dwibahasa (EN/BM), dan ikon adaptif AMOLED.
+- Fasa 3: Lapisan rangkaian (HTTP Multipart + WebSocket + QR Token Auth), ForegroundService, dan sistem kemas kini manual (UpdateDownloadService + InstallResultReceiver).
+- Fasa 4: ViewModel, MainActivity, dan 4 skrin utama (Sambungan, Fail & Teks, Kawalan, Tetapan).
+- Fasa 5: Server Python ringan untuk Linux Mint 27 Xfce (linux-server/mintlink_server.py, install.sh, mintlink.desktop).
+- Fasa 6: GitHub Actions (.github/workflows/build-apk.yml) untuk bina APK release bertandatangan + pakej Linux Mint + README.md.
+
+================================================================================
+ARAHAN PANTAS TERMUX (EKSTRAK FASA 1 + PULL, REBASE & PUSH TANPA ERROR)
+================================================================================
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa1_Asas_TemaAMOLED.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 1: Asas projek MintLink, konfigurasi Gradle dan tema AMOLED Dark Tonal") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

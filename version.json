@@ -1,12 +1,12 @@
 {
-  "versionCode": 11,
-  "versionName": "1.0.11",
-  "latestVersion": "1.0.11",
-  "fileName": "MintLink-v1.0.11-signed.apk",
-  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.11/MintLink-v1.0.11-signed.apk",
-  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.11/MintLink-v1.0.11-signed.apk",
-  "size": 12923851,
-  "sha256": "c8b7ed19eb178f2afa5692e49b9eb1161641f502101d76c760ad8a5fee69110e",
-  "releaseNotes": "- Fasa Shizuku 1: Teras Shizuku API, auto-detect/auto-run dan kemas kini senyap\n- chore: kemaskini version.json ke v1.0.9 (build 9) [skip ci]",
+  "versionCode": 13,
+  "versionName": "1.0.13",
+  "latestVersion": "1.0.13",
+  "fileName": "MintLink-v1.0.13-signed.apk",
+  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.13/MintLink-v1.0.13-signed.apk",
+  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.13/MintLink-v1.0.13-signed.apk",
+  "size": 12948427,
+  "sha256": "c28df300738563e4183326d802fd2f1e3569b66310fd50c1c80df6827abf7745",
+  "releaseNotes": "- Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa\n- chore: kemaskini version.json ke v1.0.11 (build 11) [skip ci]",
   "updatedAt": "2027-01-01"
 }

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=MintLink
+GenericName=Wireless Phone Bridge
+Comment=Sambungan wayarles antara telefon Android dan Linux Mint (Fail, Papan Keratan & Kawalan)
+Exec=%h/.local/bin/mintlink gui
+Icon=mintlink
+Terminal=false
+Categories=Network;Utility;
+StartupNotify=true
+Keywords=android;wireless;bridge;transfer;clipboard;adb;

@@ -1,6 +1,6 @@
 ================================================================================
 PANDUAN HANDOFF AI - PROJEK MINTLINK (MuzRC/MintLink)
-Kemaskini Terakhir: 2027-01-01 (Fasa 4 - Skrin Utama AMOLED, ViewModel & MainActivity)
+Kemaskini Terakhir: 2027-01-01 (Fasa 5 - Aplikasi/Server Linux Mint 27 Xfce)
 ================================================================================
 
 [PERATURAN TETAP PROJEK - ARAHAN INI DILARANG DIPADAM]
@@ -22,7 +22,7 @@ SPESIFIKASI PROJEK & GAYA UI
 - Repositori: MuzRC/MintLink
 - Lokasi Kerja Tempatan (Linux Mint): ~/Projek/MintLink
 - Aplikasi Android: Kotlin + Jetpack Compose (Android 8.0+ / minSdk 26, compileSdk 35, JDK 17, Gradle 8.13)
-- Sasaran Laptop: Acer Aspire E5-521 (Linux Mint 27 Xfce 4.20.1, Python 3 ringan)
+- Sasaran Laptop: Acer Aspire E5-521 (Linux Mint 27 Xfce 4.20.1, Python 3 ringan + FastAPI/Uvicorn)
 - Sistem Reka Bentuk Wajib: AMOLED Dark Tonal Minimalism
   * Background: #000000 | Surface: #0D1117 | SurfaceVariant: #161B22 | Outline: #262C36
   * AccentPrimary: #00E5FF | Success: #00E676 | Warning: #FFAB00 | Danger: #FF5252
@@ -34,7 +34,7 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 ================================================================================
 .
 ├── .gitignore
-├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 4]
+├── PANDUAN_HANDOFF_AI.txt                                  [DIUBAH - Fasa 5]
 ├── app
 │   ├── build.gradle.kts
 │   ├── proguard-rules.pro
@@ -45,8 +45,8 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 │           │   └── com
 │           │       └── muzrc
 │           │           └── mintlink
-│           │               ├── MainActivity.kt             [DITAMBAH - Fasa 4]
-│           │               ├── MintLinkApp.kt              [DITAMBAH - Fasa 4]
+│           │               ├── MainActivity.kt
+│           │               ├── MintLinkApp.kt
 │           │               ├── data
 │           │               │   ├── MintLinkModels.kt
 │           │               │   └── MintLinkPreferences.kt
@@ -59,14 +59,14 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 │           │               │   ├── MintLinkForegroundService.kt
 │           │               │   └── UpdateDownloadService.kt
 │           │               ├── ui
-│           │               │   ├── MintLinkViewModel.kt    [DITAMBAH - Fasa 4]
+│           │               │   ├── MintLinkViewModel.kt
 │           │               │   ├── components
 │           │               │   │   └── MintLinkUiKit.kt
 │           │               │   ├── screens
-│           │               │   │   ├── ConnectScreen.kt    [DITAMBAH - Fasa 4]
-│           │               │   │   ├── ControlScreen.kt    [DITAMBAH - Fasa 4]
-│           │               │   │   ├── SettingsScreen.kt   [DITAMBAH - Fasa 4]
-│           │               │   │   └── TransferScreen.kt   [DITAMBAH - Fasa 4]
+│           │               │   │   ├── ConnectScreen.kt
+│           │               │   │   ├── ControlScreen.kt
+│           │               │   │   ├── SettingsScreen.kt
+│           │               │   │   └── TransferScreen.kt
 │           │               │   └── theme
 │           │               │       ├── Color.kt
 │           │               │       └── Theme.kt
@@ -92,28 +92,36 @@ STRUKTUR FAIL PROJEK (REKOD PERUBAHAN PERATURAN #9)
 │   └── wrapper
 │       └── gradle-wrapper.properties
 ├── gradle.properties
+├── linux-server
+│   ├── install.sh                                          [DITAMBAH - Fasa 5]
+│   ├── mintlink.desktop                                    [DITAMBAH - Fasa 5]
+│   ├── mintlink.svg                                        [DITAMBAH - Fasa 5]
+│   ├── mintlink_launcher.sh                                [DITAMBAH - Fasa 5]
+│   ├── mintlink_server.py                                  [DITAMBAH - Fasa 5]
+│   ├── requirements.txt                                    [DITAMBAH - Fasa 5]
+│   └── uninstall.sh                                        [DITAMBAH - Fasa 5]
 ├── settings.gradle.kts
 └── version.json
 
-[REKOD PERUBAHAN FAIL - FASA 4 (MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip)]
+[REKOD PERUBAHAN FAIL - FASA 5 (MintLink_Fasa5_LinuxMint_Server.zip)]
 - DITAMBAH (7 fail):
-  * app/src/main/java/com/muzrc/mintlink/MintLinkApp.kt (inisiatif bahasa tersimpan pada permulaan)
-  * app/src/main/java/com/muzrc/mintlink/ui/MintLinkViewModel.kt (pengurusan keadaan penuh sambungan, fail/teks, papan keratan, tindakan pantas, terminal shell/ADB, tetapan, dan kemas kini manual)
-  * app/src/main/java/com/muzrc/mintlink/MainActivity.kt (AppCompatActivity + bar navigasi 4 tab AMOLED maxLines=1 + pelancar QR ZXing, pemilih fail & kebenaran)
-  * app/src/main/java/com/muzrc/mintlink/ui/screens/ConnectScreen.kt (kad status denyut live, imbas QR, tetapan manual auto-lipat, ringkasan aktiviti hari ini + dialog arkib kalendar)
-  * app/src/main/java/com/muzrc/mintlink/ui/screens/TransferScreen.kt (hantar teks & muat naik fail berprogres + penapis SegmentedPillRow)
-  * app/src/main/java/com/muzrc/mintlink/ui/screens/ControlScreen.kt (sync papan keratan progressive disclosure, grid tindakan pantas laptop 2x3, dan terminal arahan Linux/ADB dengan preset)
-  * app/src/main/java/com/muzrc/mintlink/ui/screens/SettingsScreen.kt (pilihan bahasa EN/BM/Auto, kumpulan tetapan sambungan, kebenaran auto-lipat 3/3, dan kad Kemas Kini Manual lengkap)
+  * linux-server/mintlink_server.py
+    - Server ringan FastAPI + WebSocket serasi 100% dengan MintLinkClient.kt & MintLinkForegroundService.kt.
+    - Endpoint: /api/ping (hostname, OS, suhu CPU sysfs, uptime), /api/text, /api/upload (simpan ke ~/Downloads/MintLink + notify-send), /api/clipboard (GET/POST + pemantau latar belakang dengan echo guard), /api/action (pactl vol_up/vol_down/mute, playerctl media, light-locker-command lock, systemctl suspend), /api/command (shell & ADB dengan had masa 20s), /api/files/{filename}, dan WebSocket /ws.
+    - Dilengkapi papan pemuka tempatan (http://127.0.0.1:8765/) bertema AMOLED Dark Tonal Minimalism dengan kod QR SVG untuk pair pantas serta butang hantar teks/fail dari laptop ke telefon.
+  * linux-server/requirements.txt (fastapi, uvicorn[standard], python-multipart, qrcode)
+  * linux-server/mintlink_launcher.sh (pelancar mod gui/cli/autostart/status/stop)
+  * linux-server/mintlink.desktop (pintasan Menu Aplikasi Xfce)
+  * linux-server/mintlink.svg (ikon vektor AMOLED untuk menu Xfce & notifikasi)
+  * linux-server/install.sh (pemasang automatik .venv selamat PEP 668, pakej sokongan xclip/playerctl/libnotify, autostart Xfce, dan peraturan UFW LAN sahaja)
+  * linux-server/uninstall.sh (skrip pembuangan bersih)
 - DIUBAH (1 fail):
   * PANDUAN_HANDOFF_AI.txt
 - DIPADAM: Tiada.
 
 [NOTA SEMAKAN KEMASKINI MANUAL (PERATURAN #8)]
-- DISAHKAN LENGKAP 100% (SERVIS + UI TETAPAN):
-  * SettingsScreen.kt (ManualUpdateCard) telah disambungkan sepenuhnya ke semua keadaan UpdateCheckUiState & UpdateDownloadState.
-  * Memuat turun melalui UpdateDownloadService (dataSync + PARTIAL_WAKE_LOCK) supaya kekal berjalan semasa skrin padam.
-  * Mengesahkan saiz & SHA-256, menghentikan servis sync buat sementara (ACTION_PAUSE_FOR_UPDATE), dan auto-pasang via PackageInstaller.Session.
-  * Menyediakan butang "Buka Semula Pemasang" (reopenStuckInstaller -> FileProvider fallback) pada keadaan Installing/WaitingUserAction/Error bagi mengelakkan install freeze.
+- DISAHKAN UTUH (TIADA PERUBAHAN PADA KOD KEMASKINI ANDROID):
+  * Butang kemas kini manual dalam SettingsScreen.kt (ManualUpdateCard), UpdateDownloadService (PARTIAL_WAKE_LOCK skrin padam), AppUpdateManager (pengesahan SHA-256 + PackageInstaller.Session + ACTION_PAUSE_FOR_UPDATE + reopenInstallerFromStuckState), dan InstallResultReceiver kekal lengkap dan tidak disentuh pada Fasa 5.
 
 ================================================================================
 REKOD STATUS KERJA (PERATURAN #7)
@@ -123,20 +131,20 @@ REKOD STATUS KERJA (PERATURAN #7)
 - Fasa 2: 7 Komponen UI Wajib (MintLinkUiKit.kt), LocaleManager, teks dwibahasa (EN/BM), dan ikon adaptif AMOLED (MintLink_Fasa2_UIKit_Strings_Ikon.zip).
 - Fasa 3: Lapisan data & rangkaian (DataStore, OkHttp3 HTTP Multipart/WebSocket/QR Token), MintLinkForegroundService, dan sistem kemas kini manual skrin padam & auto-pasang selamat (MintLink_Fasa3_Rangkaian_Servis_Kemaskini.zip).
 - Fasa 4: MintLinkApp, MintLinkViewModel, MainActivity, dan 4 skrin utama AMOLED Dark Tonal Minimalism termasuk sambungan penuh Kemas Kini Manual (MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip).
+- Fasa 5: Server Python ringan Linux Mint 27 Xfce, papan pemuka QR AMOLED tempatan, pemasang install.sh, pintasan menu Xfce & ikon SVG (MintLink_Fasa5_LinuxMint_Server.zip).
 
 [SEDANG DILAKSANAKAN]
-- Ekstrak MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main.
+- Ekstrak MintLink_Fasa5_LinuxMint_Server.zip ke ~/Projek/MintLink, commit, pull --rebase, dan push ke main.
 
 [DALAM PERANCANGAN]
-- Fasa 5: Server Python ringan untuk Linux Mint 27 Xfce (linux-server/mintlink_server.py, requirements.txt, install.sh, mintlink.desktop).
-- Fasa 6: GitHub Actions (.github/workflows/build-apk.yml) untuk bina APK release bertandatangan + pakej Linux Mint + README.md.
+- Fasa 6: GitHub Actions (.github/workflows/build-apk.yml) untuk bina APK release bertandatangan + pakej Linux Mint (.tar.gz) + kemaskini version.json + README.md.
 
 ================================================================================
-ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 4 + PULL, REBASE & PUSH)
+ARAHAN PANTAS TERMINAL LINUX MINT (EKSTRAK FASA 5 + PULL, REBASE & PUSH)
 ================================================================================
-cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 4: Skrin utama AMOLED, MintLinkViewModel dan MainActivity") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/Projek/MintLink && unzip -o ~/Downloads/MintLink_Fasa5_LinuxMint_Server.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 5: Server Python ringan Linux Mint Xfce, dashboard QR AMOLED dan pemasang") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
 
 ================================================================================
 ARAHAN PANTAS TERMUX (JIKA PUSH DARI TELEFON)
 ================================================================================
-cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa4_Skrin_ViewModel_MainActivity.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 4: Skrin utama AMOLED, MintLinkViewModel dan MainActivity") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"
+cd ~/MintLink && unzip -o /sdcard/Download/MintLink_Fasa5_LinuxMint_Server.zip -d . && git status && git add -A && (git diff --cached --quiet || git commit -m "Fasa 5: Server Python ringan Linux Mint Xfce, dashboard QR AMOLED dan pemasang") && BR=$(git branch --show-current) && git pull --rebase --autostash origin "$BR" && git push origin "$BR"

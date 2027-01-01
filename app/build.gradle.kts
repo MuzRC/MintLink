@@ -48,6 +48,7 @@ android {
     buildFeatures {
         compose = true
         buildConfig = true
+        aidl = true
     }
 
     packaging {
@@ -77,6 +78,10 @@ dependencies {
 
     // Offline QR Scanner untuk pair pantas dengan Linux Mint
     implementation("com.journeyapps:zxing-android-embedded:4.3.0")
+
+    // Integrasi Shizuku pilihan (Auto-Detect, Auto-Run & Kemas Kini Senyap)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    implementation("dev.rikka.shizuku:provider:13.1.5")
 
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")

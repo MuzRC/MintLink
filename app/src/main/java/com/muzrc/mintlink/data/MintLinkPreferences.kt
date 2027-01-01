@@ -34,6 +34,10 @@ class MintLinkPreferences(private val context: Context) {
         val CLIPBOARD_AUTO_PULL = booleanPreferencesKey("clipboard_auto_pull")
         val TIMEOUT_SECONDS = intPreferencesKey("timeout_seconds")
         val LANGUAGE_CODE = stringPreferencesKey("language_code")
+        val SHIZUKU_ENABLED = booleanPreferencesKey("shizuku_enabled")
+        val SHIZUKU_AUTO_START = booleanPreferencesKey("shizuku_auto_start")
+        val SHIZUKU_SILENT_UPDATE = booleanPreferencesKey("shizuku_silent_update")
+        val SHIZUKU_AUTH = stringPreferencesKey("shizuku_auth")
         val TRANSFER_HISTORY = stringPreferencesKey("transfer_history_json")
     }
 
@@ -48,7 +52,11 @@ class MintLinkPreferences(private val context: Context) {
             clipboardAutoPush = prefs[Keys.CLIPBOARD_AUTO_PUSH] ?: true,
             clipboardAutoPull = prefs[Keys.CLIPBOARD_AUTO_PULL] ?: true,
             timeoutSeconds = (prefs[Keys.TIMEOUT_SECONDS] ?: 10).coerceIn(3, 60),
-            languageCode = prefs[Keys.LANGUAGE_CODE] ?: "system"
+            languageCode = prefs[Keys.LANGUAGE_CODE] ?: "system",
+            shizukuEnabled = prefs[Keys.SHIZUKU_ENABLED] ?: true,
+            shizukuAutoStart = prefs[Keys.SHIZUKU_AUTO_START] ?: true,
+            shizukuSilentUpdate = prefs[Keys.SHIZUKU_SILENT_UPDATE] ?: true,
+            shizukuAuth = prefs[Keys.SHIZUKU_AUTH] ?: ""
         )
     }
 
@@ -98,6 +106,22 @@ class MintLinkPreferences(private val context: Context) {
 
     suspend fun setLanguageCode(code: String) {
         context.mintLinkDataStore.edit { it[Keys.LANGUAGE_CODE] = code }
+    }
+
+    suspend fun setShizukuEnabled(enabled: Boolean) {
+        context.mintLinkDataStore.edit { it[Keys.SHIZUKU_ENABLED] = enabled }
+    }
+
+    suspend fun setShizukuAutoStart(enabled: Boolean) {
+        context.mintLinkDataStore.edit { it[Keys.SHIZUKU_AUTO_START] = enabled }
+    }
+
+    suspend fun setShizukuSilentUpdate(enabled: Boolean) {
+        context.mintLinkDataStore.edit { it[Keys.SHIZUKU_SILENT_UPDATE] = enabled }
+    }
+
+    suspend fun setShizukuAuth(auth: String) {
+        context.mintLinkDataStore.edit { it[Keys.SHIZUKU_AUTH] = auth.trim() }
     }
 
     suspend fun appendHistory(record: TransferRecord) {

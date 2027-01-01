@@ -9,15 +9,21 @@ import android.os.Build
 import android.provider.Settings
 import androidx.core.content.FileProvider
 import com.muzrc.mintlink.BuildConfig
+import com.muzrc.mintlink.data.MintLinkPreferences
 import com.muzrc.mintlink.data.RemoteReleaseInfo
+import com.muzrc.mintlink.data.ShizukuStatus
 import com.muzrc.mintlink.data.UpdateCheckUiState
 import com.muzrc.mintlink.data.UpdateDownloadState
 import com.muzrc.mintlink.service.InstallResultReceiver
 import com.muzrc.mintlink.service.MintLinkForegroundService
+import com.muzrc.mintlink.shizuku.ShizukuBridge
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -34,6 +40,8 @@ object AppUpdateManager {
         "https://raw.githubusercontent.com/MuzRC/MintLink/main/version.json"
     private const val GITHUB_RELEASES_API =
         "https://api.github.com/repos/MuzRC/MintLink/releases/latest"
+
+    private val updateScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val _checkState = MutableStateFlow<UpdateCheckUiState>(UpdateCheckUiState.Idle)
     val checkState: StateFlow<UpdateCheckUiState> = _checkState.asStateFlow()
@@ -201,8 +209,9 @@ object AppUpdateManager {
     }
 
     /**
-     * Memasang APK menggunakan PackageInstaller.Session sambil menghentikan servis sync
-     * buat sementara bagi mengelakkan install freeze pada Android.
+     * Memasang APK secara selamat:
+     * 1. Jika Shizuku aktif (atau boleh auto-mula) & kemas kini senyap dihidupkan -> cuba silent install via Shizuku UserService.
+     * 2. Jika Shizuku tidak tersedia atau gagal -> jatuh balik serta-merta ke PackageInstaller.Session + FileProvider fallback (elak install freeze).
      */
     fun installApkSafely(context: Context, apkFile: File, versionName: String) {
         if (!apkFile.exists() || apkFile.length() <= 0L) {
@@ -210,17 +219,46 @@ object AppUpdateManager {
             return
         }
 
+        val appCtx = context.applicationContext
         lastPendingApkPath = apkFile.absolutePath
         lastPendingVersionName = versionName
 
+        // Hentikan servis latar belakang sambungan sebelum pemasangan untuk elak install freeze
+        MintLinkForegroundService.pauseForUpdate(appCtx)
+        _downloadState.value = UpdateDownloadState.Installing(versionName, apkFile.absolutePath)
+
+        updateScope.launch {
+            val cfg = runCatching { MintLinkPreferences(appCtx).getConfigSnapshot() }.getOrNull()
+            val wantSilent = cfg != null && cfg.shizukuEnabled && cfg.shizukuSilentUpdate &&
+                ShizukuBridge.isShizukuInstalled(appCtx)
+
+            if (wantSilent && cfg != null) {
+                val status = ShizukuBridge.ensureRunningIfEnabled(appCtx, cfg, forceManual = false)
+                if (status == ShizukuStatus.READY) {
+                    val silentResult = ShizukuBridge.installApkSilently(appCtx, apkFile)
+                    if (silentResult.isSuccess) {
+                        _downloadState.value = UpdateDownloadState.Success(versionName)
+                        return@launch
+                    }
+                }
+            }
+
+            // Sandaran rasmi: PackageInstaller.Session -> FileProvider fallback
+            installViaPackageInstallerSession(appCtx, apkFile, versionName)
+        }
+    }
+
+    private fun installViaPackageInstallerSession(
+        context: Context,
+        apkFile: File,
+        versionName: String
+    ) {
         if (!canRequestPackageInstalls(context)) {
             _downloadState.value = UpdateDownloadState.ReadyToInstall(versionName, apkFile.absolutePath)
             runCatching { context.startActivity(buildUnknownSourcesSettingsIntent(context)) }
             return
         }
 
-        // Hentikan servis latar belakang sambungan sebelum commit sesi untuk elak install freeze
-        MintLinkForegroundService.pauseForUpdate(context)
         _downloadState.value = UpdateDownloadState.Installing(versionName, apkFile.absolutePath)
 
         val sessionInstalled = runCatching {

@@ -7,6 +7,14 @@ enum class ConnectionState {
     ERROR
 }
 
+enum class ShizukuStatus {
+    NOT_INSTALLED,
+    STOPPED,
+    STARTING,
+    PERMISSION_REQUIRED,
+    READY
+}
+
 enum class TransferType {
     FILE,
     TEXT,
@@ -29,7 +37,11 @@ data class MintLinkConfig(
     val clipboardAutoPush: Boolean = true,
     val clipboardAutoPull: Boolean = true,
     val timeoutSeconds: Int = 10,
-    val languageCode: String = "system"
+    val languageCode: String = "system",
+    val shizukuEnabled: Boolean = true,
+    val shizukuAutoStart: Boolean = true,
+    val shizukuSilentUpdate: Boolean = true,
+    val shizukuAuth: String = ""
 ) {
     val isConfigured: Boolean
         get() = host.isNotBlank() && port in 1..65535 && token.isNotBlank()

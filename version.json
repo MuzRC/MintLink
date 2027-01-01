@@ -1,12 +1,12 @@
 {
-  "versionCode": 9,
-  "versionName": "1.0.9",
-  "latestVersion": "1.0.9",
-  "fileName": "MintLink-v1.0.9-signed.apk",
-  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.9/MintLink-v1.0.9-signed.apk",
-  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.9/MintLink-v1.0.9-signed.apk",
-  "size": 12891083,
-  "sha256": "15f04c5402223fa677f98b879e21237a740e83541730108d3253398638f33c6a",
-  "releaseNotes": "- Hotfix: Baiki ralat sintaks baris baharu ControlScreen dan kemas kini model AI release notes\n- Hotfix: Baiki tanda petik sed versionName dalam workflow build-apk.yml\n- Fasa 6: Tambah workflow GitHub Actions APK/Linux, README dan baiki pemasang Python\n- Fasa 5: Server Python ringan Linux Mint Xfce, dashboard QR AMOLED dan pemasang\n- Fasa 4: Skrin utama AMOLED, MintLinkViewModel dan MainActivity\n- Fasa 3: Lapisan data, rangkaian HTTP/WebSocket, servis sync dan kemas kini manual\n- Fasa 2: Komponen UI AMOLED, teks dwibahasa EN/BM dan ikon adaptif\n- Fasa 1: Asas projek MintLink, konfigurasi Gradle dan tema AMOLED Dark Tonal\n- Initial commit",
+  "versionCode": 11,
+  "versionName": "1.0.11",
+  "latestVersion": "1.0.11",
+  "fileName": "MintLink-v1.0.11-signed.apk",
+  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.11/MintLink-v1.0.11-signed.apk",
+  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.11/MintLink-v1.0.11-signed.apk",
+  "size": 12923851,
+  "sha256": "c8b7ed19eb178f2afa5692e49b9eb1161641f502101d76c760ad8a5fee69110e",
+  "releaseNotes": "- Fasa Shizuku 1: Teras Shizuku API, auto-detect/auto-run dan kemas kini senyap\n- chore: kemaskini version.json ke v1.0.9 (build 9) [skip ci]",
   "updatedAt": "2027-01-01"
 }

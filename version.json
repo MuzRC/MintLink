@@ -1,12 +1,12 @@
 {
-  "versionCode": 13,
-  "versionName": "1.0.13",
-  "latestVersion": "1.0.13",
-  "fileName": "MintLink-v1.0.13-signed.apk",
-  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.13/MintLink-v1.0.13-signed.apk",
-  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.13/MintLink-v1.0.13-signed.apk",
+  "versionCode": 15,
+  "versionName": "1.0.15",
+  "latestVersion": "1.0.15",
+  "fileName": "MintLink-v1.0.15-signed.apk",
+  "apkUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.15/MintLink-v1.0.15-signed.apk",
+  "downloadUrl": "https://github.com/MuzRC/MintLink/releases/download/v1.0.15/MintLink-v1.0.15-signed.apk",
   "size": 12948427,
-  "sha256": "c28df300738563e4183326d802fd2f1e3569b66310fd50c1c80df6827abf7745",
-  "releaseNotes": "- Fasa Shizuku 2: Kad kawalan Shizuku AMOLED, ruangan kunci auth dan teks dwibahasa\n- chore: kemaskini version.json ke v1.0.11 (build 11) [skip ci]",
+  "sha256": "68dd7f17b342b22c6329f5d8f965458483ef3bc5932e559961b6a509c9f58a5f",
+  "releaseNotes": "- Hotfix: Baiki gelung putus-sambung WebSocket dan tetapkan readTimeout 0\n- chore: kemaskini version.json ke v1.0.13 (build 13) [skip ci]",
   "updatedAt": "2027-01-01"
 }
